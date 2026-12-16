@@ -12,6 +12,8 @@ from coa.paths import repo_root
 app = typer.Typer(help="COA Evidence Atlas command line.", no_args_is_help=True)
 registry_app = typer.Typer(help="Source and instrument registry.", no_args_is_help=True)
 app.add_typer(registry_app, name="registry")
+db_app = typer.Typer(help="Database schema.", no_args_is_help=True)
+app.add_typer(db_app, name="db")
 
 RootOpt = typer.Option(None, "--root", help="Repository root (default: auto-detect).")
 
@@ -36,3 +38,13 @@ def registry_validate(root: Optional[Path] = RootOpt) -> None:
         typer.echo(f"ERROR {e}", err=True)
     typer.echo(f"{len(errors)} error(s)")
     raise typer.Exit(1 if errors else 0)
+
+
+@db_app.command("migrate")
+def db_migrate(root: Optional[Path] = RootOpt) -> None:
+    """Apply pending migrations from db/migrations."""
+    from coa.db import connect, migrate
+
+    with connect(register_vector=False) as conn:
+        applied = migrate(conn, _root(root) / "db" / "migrations")
+    typer.echo(f"applied {len(applied)} migration(s): {', '.join(applied) or '-'}")
