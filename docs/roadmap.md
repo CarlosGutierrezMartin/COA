@@ -69,3 +69,5 @@ Tracked as issues in the v0.1 milestone, in the order they should be done.
 11. Record and replay a run as a fixture.
 12. Blocking ingestion quality checks.
 13. Release docs and README for v0.1.
+14. Colab GPU runner: a thin notebook that runs the same `coa` CLI on a GPU
+    for parsing and embeddings, with secrets in Colab Secrets.

@@ -99,6 +99,16 @@ condition and phase, store each study with its last-update date, split primary
 and secondary outcomes into `trial_outcomes`. A weekly scheduled run picks up
 new or changed studies.
 
+### Where it runs
+
+The same CLI runs in three places: locally, in GitHub Actions (CPU, small
+fixture corpus) and on Google Colab with a GPU for the heavy steps (Docling
+parsing, bge-m3 embeddings, reranking during evaluation). The Colab notebook
+in `notebooks/` is only a runner: it installs the package, reads secrets from
+Colab Secrets and calls `coa`. From Colab, the database is reached through the
+Supabase session pooler, because Colab is IPv4-only. Each chunk records the
+device used next to the model revision.
+
 ## Hybrid retrieval
 
 Full-text search (`tsvector`, GIN index) catches exact acronyms and names such
