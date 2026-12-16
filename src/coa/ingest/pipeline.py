@@ -11,7 +11,9 @@ from pathlib import Path
 import psycopg
 
 from coa.ingest.chunk import ChunkRecord, chunk_document, embedding_tokenizer, read_jsonl, write_jsonl
+from coa.ingest import embed as embed_mod
 from coa.ingest.download import DownloadResult, download
+from coa.ingest.load import LoadResult, load_version
 from coa.ingest.parse import parse
 
 
@@ -66,3 +68,33 @@ def step_parse(conn, ref: VersionRef, data_dir: Path, max_tokens: int, tokenizer
             (result.page_count, result.parser_version, ref.version_id),
         )
     return records
+
+
+def step_embed(ref: VersionRef, data_dir: Path, embedder_factory=None) -> embed_mod.EmbeddingSet:
+    """Embed the cached chunks (contextualised text); writes embeddings.npy to the cache.
+
+    ``embedder_factory`` is only called when vectors are missing, so a cached run
+    never loads the model.
+    """
+    cache = ref.cache_dir(data_dir)
+    chunks_path = cache / "chunks.jsonl"
+    if not chunks_path.exists():
+        raise RuntimeError(f"No chunks for {ref.source_id} ({ref.sha256[:12]}); run the parse step first.")
+    records = read_jsonl(chunks_path)
+    cached = embed_mod.load(cache)
+    if cached is not None and len(cached.vectors) == len(records):
+        return cached
+    embedder = (embedder_factory or embed_mod.BgeM3Embedder)()
+    es = embed_mod.embed_records([r.embed_text for r in records], embedder)
+    embed_mod.save(es, cache)
+    return es
+
+
+def step_load(conn, ref: VersionRef, data_dir: Path) -> LoadResult:
+    cache = ref.cache_dir(data_dir)
+    if ref.status == "loaded":
+        return LoadResult(ref.version_id, 0, [], skipped=True)
+    es = embed_mod.load(cache)
+    if es is None:
+        raise RuntimeError(f"No embeddings for {ref.source_id} ({ref.sha256[:12]}); run the embed step first.")
+    return load_version(conn, ref.version_id, read_jsonl(cache / "chunks.jsonl"), es)

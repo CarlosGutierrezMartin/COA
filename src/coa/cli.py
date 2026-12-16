@@ -71,6 +71,14 @@ def db_migrate(root: Optional[Path] = RootOpt) -> None:
 class Step(str, Enum):
     download = "download"
     parse = "parse"
+    embed = "embed"
+    load = "load"
+
+
+def _embedder(settings):
+    from coa.ingest.embed import BgeM3Embedder
+
+    return BgeM3Embedder(device=settings.device)
 
 
 def _data_dir() -> Path:
@@ -106,6 +114,15 @@ def ingest(
                 chunks = pipeline.step_parse(conn, ref, data_dir, settings.chunk_max_tokens)
                 pages = {c.page for c in chunks}
                 typer.echo(f"[parse] {source}: {len(chunks)} chunks over {len(pages)} pages")
+            if Step.embed in steps:
+                es = pipeline.step_embed(ref, data_dir, lambda: _embedder(settings))
+                typer.echo(f"[embed] {source}: {len(es.vectors)} vectors ({es.model}@{es.revision[:8]} on {es.device})")
+            if Step.load in steps:
+                lr = pipeline.step_load(conn, ref, data_dir)
+                if lr.skipped:
+                    typer.echo(f"[load] {source}: version {lr.version_id} already loaded, nothing to do")
+                else:
+                    typer.echo(f"[load] {source}: {lr.inserted} chunks loaded; superseded {lr.superseded or '-'}")
     except (IngestRefused, ParseQualityError) as exc:
         typer.echo(f"ERROR {exc}", err=True)
         raise typer.Exit(2)
