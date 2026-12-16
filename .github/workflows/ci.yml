@@ -116,6 +116,7 @@ jobs:
           grep -q " 0 inserted, 0 updated" ingest_again.txt
           uv run coa resolve | tee resolve.txt
           uv run coa instruments | tee instruments.txt
+          uv run python -m tests.ci_resolution_summary | tee resolution_summary.md
           uv run coa review export review_queue.csv
           uv run coa eval resolution-sample eval_sample/resolution_sample.csv
           {
@@ -123,6 +124,7 @@ jobs:
             echo '```'
             cat ingest.txt ingest_again.txt resolve.txt instruments.txt
             echo '```'
+            cat resolution_summary.md
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
