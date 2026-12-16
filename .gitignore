@@ -8,3 +8,4 @@ data/cache/
 .pytest_cache/
 .claude/
 reports/
+!.env.example

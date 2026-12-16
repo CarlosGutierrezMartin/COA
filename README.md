@@ -39,7 +39,7 @@ Threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md).
 | Version | Delivers |
 | --- | --- |
 | v0.0 Foundations (done) | Source registry, vocabularies, data classification, eval questions, CI |
-| v0.1 Cited answers | Ingestion of 3 guidances, hybrid search, minimal agent with traces, `coa ask` |
+| v0.1 Cited answers (in review) | Ingestion of 3 guidances, hybrid search, minimal agent with traces, `coa ask` |
 | v0.2 Instrument map | Instrument registry, ClinicalTrials.gov ingestion, entity resolution |
 | v0.3 Measured | 80–100 questions, four search configurations, report with confidence intervals |
 | v0.4 Governed | Roles and RLS, threat model tests, audit, retention |
@@ -52,6 +52,8 @@ Threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md).
 registry/sources.yaml          # every source, with verified licence and classification
 registry/instruments.yaml      # instrument metadata (never items)
 registry/vocabulary/           # core outcomes, COA types, COSMIN properties
+db/migrations/                 # versioned SQL schema, hybrid_search
+notebooks/colab_runner.ipynb   # thin GPU runner for the same CLI
 docs/architecture.md           # system design
 docs/roadmap.md                # versions and acceptance criteria
 docs/governance/               # data classification and handling rules
@@ -60,14 +62,63 @@ eval/questions_v0.yaml         # evaluation questions, written before indexing
 src/coa/                       # package and `coa` CLI
 ```
 
-## Run the checks
+## Run v0.1 end to end
 
-Requires [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/) and a PostgreSQL database with
+pgvector (a Supabase project works as is).
+
+### 1. Install and configure
 
 ```bash
-uv sync --extra dev
+uv sync --extra dev --extra ml     # ml: Docling, bge-m3, reranker (several GB on first use)
+cp .env.example .env               # then fill in the values
+```
+
+`.env` holds `COA_DATABASE_URL` (Supabase: *Connect > Session pooler*) and,
+for `coa ask`, `ANTHROPIC_API_KEY`. Instead of the key you can sign in once
+with `ant auth login`. Never commit `.env`.
+
+### 2. Schema and registry
+
+```bash
+uv run coa db migrate              # applies db/migrations in order
+uv run coa registry sync           # validates and loads registry/sources.yaml
+```
+
+### 3. Ingest the three v0.1 guidances
+
+Parsing and embeddings are much faster on a GPU: run
+[`notebooks/colab_runner.ipynb`](notebooks/colab_runner.ipynb) on Google Colab
+(it calls the same commands), or locally:
+
+```bash
+for s in fda-core-pros-2024 fda-pfdd3-2025 ema-pro-oncology-appendix2; do
+  uv run coa ingest --source "$s"   # download -> parse -> embed -> load; safe to re-run
+done
+uv run coa qc --report reports/qc.md
+```
+
+If a site refuses the automated download, save the PDF from a browser and pass
+`--file path/to.pdf`.
+
+### 4. Search, evaluate, ask
+
+```bash
+uv run coa search "PRO-CTCAE symptomatic adverse events"
+uv run coa eval retrieval -o reports/retrieval.md
+uv run coa ask "Which core patient-reported outcomes does FDA recommend?"
+uv run coa ask --replay tests/fixtures/agent_runs/q001_synthetic.json   # no API, no database
+```
+
+`coa ask` prints each claim with its citations (source, version hash, retrieval
+date, page) and stores the run in `agent_runs` and `agent_steps`.
+
+### Tests
+
+```bash
 uv run coa registry validate
-uv run pytest -q
+uv run pytest -q                                  # database tests need COA_TEST_DATABASE_URL
+COA_RUN_ML=1 uv run pytest tests/test_ml.py      # real models
 ```
 
 ## Key references

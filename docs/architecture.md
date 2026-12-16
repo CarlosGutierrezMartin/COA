@@ -69,7 +69,10 @@ Design rules:
   registry to each chunk. Public views filter on it in the database, not in
   application code.
 - **Versioned migrations** in `db/migrations/`, applied by CI to an empty
-  database on every change.
+  database on every change. `coa db migrate` applies them in order and records
+  each file's hash, so an edited migration is rejected. The same command runs
+  locally, in CI and from Colab through the Supabase session pooler, with no
+  Docker or Supabase CLI needed.
 
 ## Ingestion pipeline
 
@@ -111,7 +114,8 @@ device used next to the model revision.
 
 ## Hybrid retrieval
 
-Full-text search (`tsvector`, GIN index) catches exact acronyms and names such
+Full-text search (`tsvector`, GIN index, English configuration, query terms
+combined with OR so natural-language questions still match) catches exact acronyms and names such
 as "PRO-CTCAE" or "QLQ-BR45". Vector search (`pgvector`, HNSW index) catches
 paraphrases and Spanish questions over English text. Both ranked lists are
 fused with Reciprocal Rank Fusion inside one SQL function, following the
@@ -178,7 +182,10 @@ Enforced on every run:
   free and stable.
 
 v0.1 ships a minimal agent with `search_evidence` and `get_passage`, traces and
-budget. v0.5 completes the six tools, the verifier with a calibrated judge and
+budget, plus a `submit_answer` tool whose citations are checked against the
+passages retrieved in the run (one repair attempt, then unsupported claims are
+dropped). Default model `claude-opus-5-5` with adaptive thinking and effort
+`medium`, both set in configuration. v0.5 completes the six tools, the verifier with a calibrated judge and
 trajectory evaluation.
 
 ## Evaluation
