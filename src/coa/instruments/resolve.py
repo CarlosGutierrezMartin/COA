@@ -30,6 +30,7 @@ RESOLVER_VERSION = "1"
 DEFAULT_ACCEPT_THRESHOLD = 0.95
 FUZZY_MIN = 0.88
 FUZZY_MIN_ALIAS_CHARS = 12
+TOKEN_MIN = 0.8
 SHORT_ALIAS_CHARS = 5  # normalised length without spaces; "bpi", "fact b"
 
 BASE_CONFIDENCE = {"exact": 1.0, "normalized": 0.95}
@@ -93,6 +94,22 @@ def _normalized(spans, a: Alias) -> tuple[int, int] | None:
     return None
 
 
+def _close(a: str, b: str) -> bool:
+    return a == b or SequenceMatcher(None, a, b).ratio() >= TOKEN_MIN
+
+
+def _same_words(window: list[str], alias_toks: list[str]) -> bool:
+    """A fuzzy candidate may misspell words, not swap them.
+
+    Numbers must match exactly (BR42 is not BR23, EQ-5D-3L is not EQ-5D-5L),
+    and every distinctive alias word needs a close counterpart ("Assesment"
+    passes for "Assessment"; "Brain" does not pass for "Breast").
+    """
+    if {t for t in window if t.isdigit()} != {t for t in alias_toks if t.isdigit()}:
+        return False
+    return all(any(_close(w, t) for w in window) for t in alias_toks if len(t) >= 3)
+
+
 def _fuzzy(spans, a: Alias, taken: list[tuple[int, int]]) -> tuple[tuple[int, int], float] | None:
     alias_toks = a.normalized.split()
     n = len(alias_toks)
@@ -113,7 +130,10 @@ def _fuzzy(spans, a: Alias, taken: list[tuple[int, int]]) -> tuple[tuple[int, in
             # not up for fuzzy matching: "QLQ-BR45" must not fuzzily become BR23.
             if any(start < e and s < end for s, e in taken):
                 continue
-            sm.set_seq1(" ".join(toks[i:i + width]))
+            window = toks[i:i + width]
+            if not _same_words(window, alias_toks):
+                continue
+            sm.set_seq1(" ".join(window))
             if sm.real_quick_ratio() < FUZZY_MIN or sm.quick_ratio() < FUZZY_MIN:
                 continue
             r = sm.ratio()

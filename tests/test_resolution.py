@@ -33,6 +33,12 @@ def ids(matches):
     ("Pain measured with the BPI", {("bpi", "exact")}),
     ("Functional Assesment of Cancer Therapy Breast", {("fact-b", "fuzzy")}),
     ("FACT-G total score", set()),
+    ("EORTC Breast Cancer Module (BR42)", set()),                        # newer module, not BR23/BR45
+    ("EuroQol-5 Dimension 3-level (EQ-5D-3L)", set()),                    # 3L is not 5L
+    ("Functional Assessment of Cancer Therapy-Brain", set()),             # a word swapped, not misspelt
+    ("European Organization for Research and Treatment of Cancer Quality of Life Questionnaire Breast", set()),
+    ("EuroQuol 5-Dimension 5 Level index", {("eq-5d-5l", "fuzzy")}),
+    ("Evaluate the pharmacokinetics of BPI-16350", {("bpi", "normalized")}),  # caught, but left for review
     ("EQ-5D index", set()),
     ("Progression-free survival", set()),
 ])
@@ -50,6 +56,8 @@ def test_confidence_rules():
     assert bpi.confidence < 0.95  # short acronym: goes to review
     (fz,) = match_text("Functional Assesment of Cancer Therapy Breast", al)
     assert fz.confidence < 0.95  # fuzzy never auto-accepts
+    (drug,) = match_text("Evaluate the pharmacokinetics of BPI-16350", al)
+    assert drug.confidence < 0.95
 
 
 def test_matched_text_is_the_upstream_span():
