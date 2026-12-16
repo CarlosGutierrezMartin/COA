@@ -6,6 +6,7 @@ and are exported as environment variables by the runner notebook.
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -37,7 +38,16 @@ class Settings(BaseSettings):
     hybrid_candidates: int = Field(default=40, validation_alias="COA_HYBRID_CANDIDATES")
     rrf_k: int = Field(default=50, validation_alias="COA_RRF_K")
     top_k: int = Field(default=8, validation_alias="COA_TOP_K")
-    use_reranker: bool = Field(default=True, validation_alias="COA_USE_RERANKER")
+    # "auto": rerank only when a GPU is available. On CPU, bge-reranker-v2-m3 takes
+    # about 49 s per query for 40 candidates (measured in the ml CI job, 4 CPUs).
+    use_reranker: bool | Literal["auto"] = Field(default="auto", validation_alias="COA_USE_RERANKER")
+
+    def reranker_enabled(self) -> bool:
+        if self.use_reranker == "auto":
+            from coa.ingest.embed import pick_device
+
+            return pick_device(self.device) == "cuda"
+        return bool(self.use_reranker)
 
     # Agent
     anthropic_api_key: str | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")

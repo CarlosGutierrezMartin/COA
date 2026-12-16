@@ -28,7 +28,7 @@ class Retriever:
     ):
         self.settings = settings
         self.embedder = embedder
-        self.reranker = reranker if settings.use_reranker else None
+        self.reranker = reranker if settings.use_reranker is not False else None
 
     def search(
         self,

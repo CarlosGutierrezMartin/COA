@@ -135,7 +135,7 @@ def _retriever(settings, *, need_reranker: bool = True):
     from coa.search.rerank import BgeReranker
     from coa.search.retrieve import Retriever
 
-    reranker = BgeReranker(device=settings.device) if settings.use_reranker and need_reranker else None
+    reranker = BgeReranker(device=settings.device) if settings.reranker_enabled() and need_reranker else None
     return Retriever(settings, BgeM3Embedder(device=settings.device), reranker)
 
 
@@ -185,6 +185,11 @@ def eval_retrieval(
         raise typer.Exit(2)
     settings = get_settings()
     qpath = questions or (_root(root) / "eval" / "questions_v0.yaml")
+    if "hybrid+rerank" in configs and config is None and not settings.reranker_enabled():
+        configs.remove("hybrid+rerank")
+        typer.echo("reranker disabled (no GPU or COA_USE_RERANKER=false): skipping hybrid+rerank", err=True)
+    if "hybrid+rerank" in configs:
+        settings = settings.model_copy(update={"use_reranker": True})
     retriever = _retriever(settings, need_reranker="hybrid+rerank" in configs)
     with connect() as conn:
         available = ingested_sources(conn)
