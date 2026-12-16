@@ -126,3 +126,36 @@ def ingest(
     except (IngestRefused, ParseQualityError) as exc:
         typer.echo(f"ERROR {exc}", err=True)
         raise typer.Exit(2)
+
+
+def _retriever(settings, *, need_reranker: bool = True):
+    from coa.ingest.embed import BgeM3Embedder
+    from coa.search.rerank import BgeReranker
+    from coa.search.retrieve import Retriever
+
+    reranker = BgeReranker(device=settings.device) if settings.use_reranker and need_reranker else None
+    return Retriever(settings, BgeM3Embedder(device=settings.device), reranker)
+
+
+@app.command()
+def search(
+    query: str = typer.Argument(..., help="Question or keywords."),
+    mode: str = typer.Option("hybrid", help="hybrid, fts or vector."),
+    top_k: int = typer.Option(8, "--top-k"),
+    no_rerank: bool = typer.Option(False, "--no-rerank", help="Skip the reranker."),
+    source: Optional[list[str]] = typer.Option(None, "--source", help="Restrict to source ids."),
+) -> None:
+    """Search the evidence and print the top passages with their location."""
+    from coa.config import get_settings
+    from coa.db import connect
+
+    settings = get_settings()
+    retriever = _retriever(settings, need_reranker=not no_rerank)
+    with connect() as conn:
+        res = retriever.search(conn, query, mode=mode, top_k=top_k, rerank_on=not no_rerank, sources=source)
+    for i, h in enumerate(res.hits, 1):
+        section = " > ".join(h.section_path)
+        score = f"rerank {h.rerank_score:.3f}" if h.rerank_score is not None else f"rrf {h.score:.4f}"
+        typer.echo(f"{i}. [{h.source_id} p.{h.page}] {section} ({score})")
+        typer.echo(f"   {h.text[:240].replace(chr(10), ' ')}")
+    typer.echo(" ".join(f"{k}={v:.0f}" for k, v in res.timings_ms.items()))

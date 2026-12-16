@@ -2,6 +2,7 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -31,3 +32,36 @@ jobs:
           COA_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: uv run coa db migrate
       - run: uv run pytest -q
+
+  # Real models (bge-m3, bge-reranker-v2-m3, Docling) on CPU. Several GB of
+  # downloads, cached between runs; runs on pull requests, main and on demand.
+  ml:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      COA_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      COA_RUN_ML: "1"
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('src/coa/config.py') }}-${{ hashFiles('uv.lock') }}
+          restore-keys: hf-${{ hashFiles('src/coa/config.py') }}-
+      - name: Install with CPU-only torch
+        run: |
+          uv venv --python 3.12
+          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -e ".[ml,dev]" reportlab
+      - run: uv run --no-sync pytest -q -s tests/test_ml.py
