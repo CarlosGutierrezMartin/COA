@@ -20,6 +20,7 @@ import hashlib
 import re
 from dataclasses import dataclass
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 import psycopg
 
@@ -60,8 +61,15 @@ def text_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+@lru_cache(maxsize=4096)
+def _alias_re(alias: str) -> re.Pattern:
+    return re.compile(r"(?<![\w-])" + re.escape(alias) + r"(?![\w-])")
+
+
 def _exact(text: str, a: Alias) -> tuple[int, int] | None:
-    m = re.search(r"(?<![\w-])" + re.escape(a.alias) + r"(?![\w-])", text)
+    if a.alias not in text:  # cheap substring test before the regex
+        return None
+    m = _alias_re(a.alias).search(text)
     return m.span() if m else None
 
 
@@ -86,8 +94,15 @@ def _normalized(spans, a: Alias) -> tuple[int, int] | None:
 
 
 def _fuzzy(spans, a: Alias, taken: list[tuple[int, int]]) -> tuple[tuple[int, int], float] | None:
-    n = len(a.normalized.split())
+    alias_toks = a.normalized.split()
+    n = len(alias_toks)
     toks = [s[0] for s in spans]
+    # Prefilter: a near-miss of an alias shares most of its distinctive words.
+    distinctive = {t for t in alias_toks if len(t) >= 3}
+    if len(distinctive & set(toks)) * 2 < len(distinctive):
+        return None
+    sm = SequenceMatcher(autojunk=False)
+    sm.set_seq2(a.normalized)
     best = None
     for width in (n - 1, n, n + 1):
         if width < 1:
@@ -98,8 +113,10 @@ def _fuzzy(spans, a: Alias, taken: list[tuple[int, int]]) -> tuple[tuple[int, in
             # not up for fuzzy matching: "QLQ-BR45" must not fuzzily become BR23.
             if any(start < e and s < end for s, e in taken):
                 continue
-            cand = " ".join(toks[i:i + width])
-            r = SequenceMatcher(None, cand, a.normalized).ratio()
+            sm.set_seq1(" ".join(toks[i:i + width]))
+            if sm.real_quick_ratio() < FUZZY_MIN or sm.quick_ratio() < FUZZY_MIN:
+                continue
+            r = sm.ratio()
             if r >= FUZZY_MIN and (best is None or r > best[1]):
                 best = ((start, end), r)
     return best
