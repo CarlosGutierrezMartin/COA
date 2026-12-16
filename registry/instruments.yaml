@@ -9,6 +9,10 @@ instruments:
   - id: pro-ctcae
     name: Patient-Reported Outcomes version of the Common Terminology Criteria for Adverse Events
     acronym: PRO-CTCAE
+    aliases:
+      - "PRO CTCAE"
+      - "Patient-Reported Outcomes Common Terminology Criteria for Adverse Events"
+      - "Patient Reported Outcomes version of the CTCAE"
     coa_type: PRO
     licensor: National Cancer Institute
     licence:
@@ -23,6 +27,14 @@ instruments:
   - id: eortc-qlq-c30
     name: EORTC Quality of Life Questionnaire Core 30
     acronym: EORTC QLQ-C30
+    aliases:
+      - "QLQ-C30"
+      - "EORTC QLQ C30"
+      - "EORTC-QLQ-C30"
+      - "EORTC Quality of Life Questionnaire-Core 30"
+      - "European Organisation for Research and Treatment of Cancer Quality of Life Questionnaire Core 30"
+      - "European Organization for Research and Treatment of Cancer Quality of Life Questionnaire-Core 30"
+      - "EORTC QLQ-C30 questionnaire"
     coa_type: PRO
     licensor: EORTC Quality of Life Group
     licence:
@@ -37,6 +49,10 @@ instruments:
   - id: fact-b
     name: Functional Assessment of Cancer Therapy - Breast
     acronym: FACT-B
+    aliases:
+      - "FACT B"
+      - "Functional Assessment of Cancer Therapy-Breast"
+      - "Functional Assessment of Cancer Therapy Breast Cancer"
     coa_type: PRO
     licensor: FACIT.org
     licence:
@@ -48,28 +64,82 @@ instruments:
       verified_on: 2026-12-16
     source_ids: []
 
-  # --- To verify in F0/F2 (licence not yet checked) ---
   - id: eortc-qlq-br23
     acronym: EORTC QLQ-BR23
+    name: EORTC Quality of Life Questionnaire Breast Cancer Module 23
+    aliases:
+      - "QLQ-BR23"
+      - "EORTC QLQ BR23"
+      - "EORTC breast cancer module BR23"
     coa_type: PRO
     licensor: EORTC Quality of Life Group
-    licence: {verified: false}
+    note: "Superseded by the updated breast module QLQ-BR45 (2019); still declared in older trials."
+    licence:
+      type: permission_required
+      commercial_use: "Module of the QLQ-C30: written prior consent required; fee-bearing agreement for for-profit sponsored studies."
+      redistribution_allowed: false
+      terms_url: https://qol.eortc.org/questionnaires/conditions-of-use/
+      verified: true
+      verified_on: 2026-12-16
+    source_ids: []
+
   - id: eortc-qlq-br45
     acronym: EORTC QLQ-BR45
+    name: EORTC Quality of Life Questionnaire Breast Cancer Module 45
+    aliases:
+      - "QLQ-BR45"
+      - "EORTC QLQ BR45"
+      - "EORTC breast cancer module BR45"
     coa_type: PRO
     licensor: EORTC Quality of Life Group
-    licence: {verified: false}
+    licence:
+      type: permission_required
+      commercial_use: "Module of the QLQ-C30: written prior consent required; fee-bearing agreement for for-profit sponsored studies."
+      redistribution_allowed: false
+      terms_url: https://qol.eortc.org/questionnaires/conditions-of-use/
+      verified: true
+      verified_on: 2026-12-16
+    source_ids: []
+
+  - id: promis-pf
+    acronym: PROMIS Physical Function
+    name: PROMIS Physical Function
+    aliases:
+      - "PROMIS-PF"
+      - "PROMIS physical function short form"
+    coa_type: PRO
+    licensor: PROMIS Health Organization
+    licence:
+      type: terms_of_use
+      commercial_use: "PROMIS Terms and Conditions (dated 2026-02-27): personal and non-commercial use limitation; modifying, distributing or translating items requires permission."
+      redistribution_allowed: false
+      terms_url: https://assessmentcenter.net/ac_api/2012-01/Terms/PROMIS
+      verified: true
+      verified_on: 2026-12-16
+    source_ids: []
+
+  # --- Licence not verified from a primary source: listed, no licence claim shown ---
   - id: eq-5d-5l
     acronym: EQ-5D-5L
+    name: EuroQol 5-Dimension 5-Level
+    aliases:
+      - "EQ5D5L"
+      - "EQ-5D 5L"
+      - "EuroQol EQ-5D-5L"
+      - "EuroQol 5 Dimensions 5 Levels"
     coa_type: PRO
     licensor: EuroQol Research Foundation
-    licence: {verified: false}
+    licence:
+      verified: false
+      unverified_reason: "The licensor's own terms page could not be located on euroqol.org (checked 2026-12-16); secondary sources only."
   - id: bpi
     acronym: BPI
     name: Brief Pain Inventory
+    aliases:
+      - "Brief Pain Inventory Short Form"
+      - "BPI-SF"
     coa_type: PRO
-    licence: {verified: false}
-  - id: promis-pf
-    acronym: PROMIS Physical Function
-    coa_type: PRO
-    licence: {verified: false}
+    licensor: The University of Texas MD Anderson Cancer Center
+    licence:
+      verified: false
+      unverified_reason: "MD Anderson's page (checked 2026-12-16) routes all use through an order form but publishes no terms, fees or redistribution rules."

@@ -58,8 +58,18 @@ def check_sources(sources: list[dict]) -> list[str]:
 
 
 def check_instruments(instruments: list[dict], source_ids: set[str]) -> list[str]:
+    from coa.instruments.normalize import normalize
+
     errors: list[str] = []
     seen: set[str] = set()
+    alias_owner: dict[str, str] = {}
+    for ins in instruments:
+        for a in [ins.get("acronym"), ins.get("name"), *(ins.get("aliases") or [])]:
+            if not a:
+                continue
+            n = normalize(a)
+            if alias_owner.setdefault(n, ins.get("id")) != ins.get("id"):
+                errors.append(f"instrument {ins.get('id')}: alias {a!r} also names {alias_owner[n]}")
     for ins in instruments:
         iid = ins.get("id", "<missing id>")
         if iid in seen:
@@ -72,6 +82,8 @@ def check_instruments(instruments: list[dict], source_ids: set[str]) -> list[str
             for field in ("terms_url", "redistribution_allowed", "verified_on"):
                 if field not in lic:
                     errors.append(f"instrument {iid}: verified licence lacks '{field}'")
+        elif not lic.get("unverified_reason"):
+            errors.append(f"instrument {iid}: unverified licence must state unverified_reason")
         for sid in ins.get("source_ids", []) or []:
             if sid not in source_ids:
                 errors.append(f"instrument {iid}: unknown source_id {sid}")
