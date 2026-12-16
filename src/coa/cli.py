@@ -40,6 +40,23 @@ def registry_validate(root: Optional[Path] = RootOpt) -> None:
     raise typer.Exit(1 if errors else 0)
 
 
+@registry_app.command("sync")
+def registry_sync(root: Optional[Path] = RootOpt) -> None:
+    """Validate the registry, then upsert registry/sources.yaml into the database."""
+    from coa.db import connect
+    from coa.registry.sync import RegistryInvalid, sync_sources
+
+    try:
+        with connect() as conn:
+            r = sync_sources(conn, _root(root))
+    except RegistryInvalid as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1)
+    typer.echo(
+        f"sources: {len(r.inserted)} inserted, {len(r.updated)} updated, {len(r.unchanged)} unchanged"
+    )
+
+
 @db_app.command("migrate")
 def db_migrate(root: Optional[Path] = RootOpt) -> None:
     """Apply pending migrations from db/migrations."""

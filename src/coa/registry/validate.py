@@ -40,6 +40,8 @@ def check_sources(sources: list[dict]) -> list[str]:
         url = str(s.get("url", ""))
         if not url.startswith("https://"):
             errors.append(f"source {sid}: url must be https")
+        if "download_url" in s and not str(s["download_url"]).startswith("https://"):
+            errors.append(f"source {sid}: download_url must be https")
         lic = s.get("licence") or {}
         if lic.get("verified") is not True:
             errors.append(f"source {sid}: licence not verified; sources cannot enter the registry unverified")

@@ -88,6 +88,8 @@ sources:
     status: adopted
     effective_date: 2016-11-01
     url: https://www.ema.europa.eu/en/appendix-2-guideline-evaluation-anticancer-medicinal-products-man-use-patient-reported-outcome-pro-measures-oncology-studies-scientific-guideline
+    # Adopted text, 18 pages, adopted by CHMP 1 April 2016 (checked 2026-12-16).
+    download_url: https://www.ema.europa.eu/documents/other/appendix-2-guideline-evaluation-anticancer-medicinal-products-man_en.pdf
     format: pdf
     phase: F1
     classification: P1_public_redistributable
