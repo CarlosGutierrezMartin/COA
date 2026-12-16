@@ -49,7 +49,16 @@ class Settings(BaseSettings):
             return pick_device(self.device) == "cuda"
         return bool(self.use_reranker)
 
-    # Agent
+    # Agent / LLM. provider "anthropic" (Claude API) or "openai_compatible"
+    # (Ollama, vLLM or any /v1/chat/completions server with function tools).
+    llm_provider: Literal["anthropic", "openai_compatible"] = Field(
+        default="anthropic", validation_alias="COA_LLM_PROVIDER")
+    llm_base_url: str = Field(default="http://localhost:11434/v1", validation_alias="COA_LLM_BASE_URL")
+    llm_api_key: str | None = Field(default=None, validation_alias="COA_LLM_API_KEY")
+    # USD per million tokens for providers outside the built-in Claude price table
+    # (a local model costs 0).
+    llm_price_input: float | None = Field(default=None, validation_alias="COA_LLM_PRICE_INPUT")
+    llm_price_output: float | None = Field(default=None, validation_alias="COA_LLM_PRICE_OUTPUT")
     anthropic_api_key: str | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
     agent_model: str = Field(default="claude-opus-5-5", validation_alias="COA_AGENT_MODEL")
     agent_effort: str = Field(default="medium", validation_alias="COA_AGENT_EFFORT")

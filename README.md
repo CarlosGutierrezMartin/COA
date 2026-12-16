@@ -74,9 +74,11 @@ uv sync --extra dev --extra ml     # ml: Docling, bge-m3, reranker (several GB o
 cp .env.example .env               # then fill in the values
 ```
 
-`.env` holds `COA_DATABASE_URL` (Supabase: *Connect > Session pooler*) and,
-for `coa ask`, `ANTHROPIC_API_KEY`. Instead of the key you can sign in once
-with `ant auth login`. Never commit `.env`.
+`.env` holds `COA_DATABASE_URL` (Supabase: *Connect > Session pooler*). An LLM
+is only needed for `coa ask`, and the layer is model-agnostic: Claude
+(`ANTHROPIC_API_KEY`, or `ant auth login`) or an open model on any
+OpenAI-compatible server such as Ollama or vLLM (`COA_LLM_PROVIDER=openai_compatible`).
+Never commit `.env`.
 
 ### 2. Schema and registry
 
@@ -111,7 +113,9 @@ uv run coa ask --replay tests/fixtures/agent_runs/q001_synthetic.json   # no API
 ```
 
 `coa ask` prints each claim with its citations (source, version hash, retrieval
-date, page) and stores the run in `agent_runs` and `agent_steps`.
+date, page) and how strongly the passages support it; when the sources cover
+only part of a question it says which part is not covered. The run is stored
+in `agent_runs` and `agent_steps`.
 
 ### Tests
 

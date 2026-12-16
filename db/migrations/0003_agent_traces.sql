@@ -4,7 +4,8 @@ create table agent_runs (
     question        text not null,
     model           text not null,
     status          text not null default 'running'
-                    check (status in ('running', 'answered', 'abstained', 'partial', 'error')),
+                    check (status in ('running', 'answered', 'partially_answered', 'abstained',
+                                      'incomplete', 'error')),
     partial         boolean not null default false,
     budget          jsonb not null,
     usage           jsonb not null default '{}',

@@ -14,8 +14,10 @@ PRICES: dict[str, tuple[float, float]] = {
 }
 
 
-def cost_usd(model: str, usage: dict[str, Any]) -> float:
-    pin, pout = PRICES.get(model, (8.0, 40.0))  # unknown model: assume the most expensive
+def cost_usd(model: str, usage: dict[str, Any], prices: tuple[float, float] | None = None) -> float:
+    """Cost of one call. ``prices`` overrides the table (e.g. 0 for a local model);
+    an unknown model without override is priced as the most expensive Claude model."""
+    pin, pout = prices or PRICES.get(model, (8.0, 40.0))
     inp = (
         usage.get("input_tokens", 0)
         + 1.25 * (usage.get("cache_creation_input_tokens") or 0)
@@ -50,3 +52,15 @@ class AnthropicModelClient:
             fallbacks="default",
         )
         return resp.to_dict()
+
+
+def make_client(settings) -> tuple[ModelClient, tuple[float, float] | None]:
+    """Build the configured model client and its price override."""
+    override = None
+    if settings.llm_price_input is not None or settings.llm_price_output is not None:
+        override = (settings.llm_price_input or 0.0, settings.llm_price_output or 0.0)
+    if settings.llm_provider == "openai_compatible":
+        from coa.agent.openai_compat import OpenAICompatibleClient
+
+        return OpenAICompatibleClient(settings.llm_base_url, settings.llm_api_key), override or (0.0, 0.0)
+    return AnthropicModelClient(settings.anthropic_api_key), override

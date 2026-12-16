@@ -184,8 +184,13 @@ Enforced on every run:
 v0.1 ships a minimal agent with `search_evidence` and `get_passage`, traces and
 budget, plus a `submit_answer` tool whose citations are checked against the
 passages retrieved in the run (one repair attempt, then unsupported claims are
-dropped). Default model `claude-opus-5-5` with adaptive thinking and effort
-`medium`, both set in configuration. v0.5 completes the six tools, the verifier with a calibrated judge and
+dropped). The model layer is provider-agnostic: Claude through the Messages API
+(default `claude-opus-5-5`, adaptive thinking, effort `medium`) or an open
+model on any OpenAI-compatible server (Ollama, vLLM), chosen by
+`COA_LLM_PROVIDER`. The harness, tools, limits and traces are the same for
+both. Each claim carries its support level (direct or partial) and the answer
+states what the sources do not cover, so partial answers are delimited
+instead of being either overstated or refused. v0.5 completes the six tools, the verifier with a calibrated judge and
 trajectory evaluation.
 
 ## Evaluation

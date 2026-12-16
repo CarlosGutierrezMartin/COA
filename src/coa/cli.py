@@ -219,7 +219,7 @@ def ask(
     import json as _json
 
     from coa.agent.harness import Agent, Budget, render
-    from coa.agent.model import AnthropicModelClient
+    from coa.agent.model import make_client
     from coa.agent.replay import Recording, RecordingModelClient, RecordingTools, ReplayModelClient, ReplayTools
     from coa.agent.tools import DbTools
     from coa.agent.trace import DbTrace, MemoryTrace
@@ -239,12 +239,12 @@ def ask(
         budget = Budget(settings.agent_max_model_calls, settings.agent_max_total_tokens, settings.agent_max_cost_usd)
         with connect() as conn:
             tools = DbTools(conn, _retriever(settings))
-            client = AnthropicModelClient(settings.anthropic_api_key)
+            client, prices = make_client(settings)
             rec = Recording(question, settings.agent_model, settings.agent_effort, budget.__dict__)
             if record:
                 client, tools = RecordingModelClient(client, rec), RecordingTools(tools, rec)
             agent = Agent(client, tools, DbTrace(conn), model=settings.agent_model,
-                          effort=settings.agent_effort, budget=budget)
+                          effort=settings.agent_effort, budget=budget, prices=prices)
             answer = agent.ask(question)
         if record:
             rec.save(record)

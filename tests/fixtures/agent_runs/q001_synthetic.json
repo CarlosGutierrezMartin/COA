@@ -72,12 +72,14 @@
      "input": {
       "abstain": false,
       "abstain_reason": null,
+      "not_covered": null,
       "claims": [
        {
         "text": "FDA recommends collecting disease-related symptoms, symptomatic adverse events, overall side effect impact, physical function and role function.",
         "chunk_ids": [
          1
-        ]
+        ],
+        "support": "direct"
        }
       ]
      }

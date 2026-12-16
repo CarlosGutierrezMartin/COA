@@ -34,9 +34,9 @@ def search_then_answer(request, n):
         return response(tool_use("search_evidence", {"query": "core patient-reported outcomes cancer trials",
                                                      "coa_type": None, "sources": None}))
     cid = chunk_ids_in(request)[0]
-    return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "claims": [
+    return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "not_covered": None, "claims": [
         {"text": "FDA recommends a core set of PROs including symptoms and physical function.",
-         "chunk_ids": [cid]}]}))
+         "chunk_ids": [cid], "support": "direct"}]}))
 
 
 def test_answer_cites_page_and_version_and_trace_is_stored(conn, tools):
@@ -60,8 +60,8 @@ def test_unverifiable_citation_is_repaired_or_dropped(tools):
     def script(request, n):
         if n == 0:
             return response(tool_use("search_evidence", {"query": "PRO-CTCAE", "coa_type": None, "sources": None}))
-        return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "claims": [
-            {"text": "Invented claim.", "chunk_ids": [999999]}]}))
+        return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "not_covered": None, "claims": [
+            {"text": "Invented claim.", "chunk_ids": [999999], "support": "direct"}]}))
 
     model = ScriptedModel(script)
     ans = Agent(model, tools, MemoryTrace(), model="claude-opus-5-5").ask(Q)
@@ -76,17 +76,17 @@ def test_budget_exhaustion_returns_flagged_partial_answer(tools):
         if [t["name"] for t in request["tools"]] == ["submit_answer"]:
             cids = [int(x) for x in __import__("re").findall(
                 r'chunk_id="(\d+)"', str(request["messages"]))]
-            return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "claims": [
-                {"text": "Partial claim.", "chunk_ids": [cids[0]]}]}))
+            return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "not_covered": None, "claims": [
+                {"text": "Partial claim.", "chunk_ids": [cids[0]], "support": "direct"}]}))
         return response(tool_use("search_evidence", {"query": f"q{n}", "coa_type": None, "sources": None}))
 
     trace = MemoryTrace()
     model = ScriptedModel(script)
     ans = Agent(model, tools, trace, model="claude-opus-5-5", budget=Budget(max_model_calls=2)).ask(Q)
-    assert ans.partial and ans.status == "partial" and ans.claims
+    assert ans.partial and ans.status == "incomplete" and ans.claims
     assert len(model.requests) == 3
     assert any(s["kind"] == "harness" and s["name"] == "budget_exhausted" for s in trace.steps)
-    assert render(ans).startswith("[PARTIAL ANSWER")
+    assert render(ans).startswith("[INCOMPLETE ANSWER")
 
 
 def test_budget_exhaustion_without_submission_is_partial_and_empty(tools):
@@ -95,7 +95,7 @@ def test_budget_exhaustion_without_submission_is_partial_and_empty(tools):
 
     ans = Agent(ScriptedModel(script), tools, MemoryTrace(), model="claude-opus-5-5",
                 budget=Budget(max_model_calls=1)).ask(Q)
-    assert ans.partial and ans.status == "partial" and not ans.claims
+    assert ans.partial and ans.status == "incomplete" and not ans.claims
 
 
 def test_cost_budget_counts(tools):
@@ -112,7 +112,7 @@ def test_tool_limit_is_enforced(tools):
     def script(request, n):
         if n < 6:
             return response(tool_use("search_evidence", {"query": f"x{n}", "coa_type": None, "sources": None}))
-        return response(tool_use("submit_answer", {"abstain": True, "abstain_reason": "test", "claims": []}))
+        return response(tool_use("submit_answer", {"abstain": True, "abstain_reason": "test", "not_covered": None, "claims": []}))
 
     model = ScriptedModel(script)
     ans = Agent(model, tools, MemoryTrace(), model="claude-opus-5-5", budget=Budget(max_model_calls=10)).ask(Q)
@@ -160,10 +160,34 @@ def test_committed_fixture_replays_deterministically(monkeypatch):
             ans = Agent(client, tools_, MemoryTrace(), model=rec.model, effort=rec.effort,
                         budget=Budget(**rec.budget), replayed=True).ask(rec.question)
             assert client.remaining == 0 and tools_.remaining == 0
-            assert ans.status in ("answered", "abstained", "partial")
+            assert ans.status in ("answered", "partially_answered", "abstained", "incomplete")
             for c in ans.claims:
                 assert c.citations and all(x.page >= 1 and x.version_sha256 for x in c.citations)
             d = ans.to_dict()
             d.pop("run_id")
             outs.append(d)
         assert outs[0] == outs[1]
+
+
+def test_partial_support_is_delimited(tools):
+    def script(request, n):
+        if n == 0:
+            return response(tool_use("search_evidence", {"query": "missing data", "coa_type": None, "sources": None}))
+        cid = chunk_ids_in(request)[0]
+        return response(tool_use("submit_answer", {
+            "abstain": False, "abstain_reason": None,
+            "not_covered": "The sources do not give thresholds for acceptable missingness.",
+            "claims": [{"text": "EMA notes missing questionnaires are frequent in oncology.",
+                        "chunk_ids": [cid], "support": "partial"}]}))
+
+    ans = Agent(ScriptedModel(script), tools, MemoryTrace(), model="claude-opus-5-5").ask(
+        "What missing-data threshold invalidates a PRO analysis?")
+    assert ans.status == "partially_answered" and not ans.partial
+    out = render(ans)
+    assert "(partial support)" in out and "Not covered by the sources:" in out
+
+
+def test_system_prompt_asks_for_care_without_blanket_abstention():
+    from coa.agent.harness import SYSTEM_PROMPT
+
+    assert "answer that part" in SYSTEM_PROMPT and "does not give clinical advice" in SYSTEM_PROMPT

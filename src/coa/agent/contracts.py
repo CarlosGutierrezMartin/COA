@@ -2,7 +2,7 @@
 these Pydantic models, so validation and documentation come from one place."""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -24,12 +24,17 @@ class GetPassageInput(_Strict):
 class Claim(_Strict):
     text: str = Field(description="One factual statement, in the language of the question.")
     chunk_ids: list[int] = Field(description="chunk_ids of the passages that support this statement.")
+    support: Literal["direct", "partial"] = Field(
+        description="direct: the cited passages state this. partial: they support it only in part "
+        "(narrower scope, other population or context); say how in the text.")
 
 
 class SubmitAnswerInput(_Strict):
     abstain: bool = Field(description="true when the passages do not answer the question.")
     abstain_reason: str | None = Field(description="Why the corpus cannot answer, when abstaining; else null.")
     claims: list[Claim] = Field(description="Statements that answer the question, each with citations. Empty when abstaining.")
+    not_covered: str | None = Field(
+        description="What part of the question the passages do not answer, or null if fully covered.")
 
 
 TOOL_DESCRIPTIONS = {
