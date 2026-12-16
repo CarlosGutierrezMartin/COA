@@ -48,7 +48,7 @@ class BgeM3Embedder:
         try:
             from sentence_transformers import SentenceTransformer
         except ImportError as exc:  # pragma: no cover - optional extra
-            raise RuntimeError("Embeddings need the ml extra: uv sync --extra ml") from exc
+            raise RuntimeError(f"Embeddings need the ml extra (uv sync --extra ml): {exc}") from exc
         self.device = pick_device(device)
         self.batch_size = batch_size or (32 if self.device == "cuda" else 8)
         self._model = SentenceTransformer(self.model, revision=self.revision, device=self.device)

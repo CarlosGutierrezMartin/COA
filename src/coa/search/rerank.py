@@ -22,7 +22,7 @@ class BgeReranker:
         try:
             from sentence_transformers import CrossEncoder
         except ImportError as exc:  # pragma: no cover - optional extra
-            raise RuntimeError("The reranker needs the ml extra: uv sync --extra ml") from exc
+            raise RuntimeError(f"The reranker needs the ml extra (uv sync --extra ml): {exc}") from exc
         self.device = pick_device(device)
         self.batch_size = batch_size
         self._model = CrossEncoder(

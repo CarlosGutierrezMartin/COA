@@ -62,6 +62,6 @@ jobs:
       - name: Install with CPU-only torch
         run: |
           uv venv --python 3.12
-          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           uv pip install -e ".[ml,dev]" reportlab
       - run: uv run --no-sync pytest -q -s tests/test_ml.py
