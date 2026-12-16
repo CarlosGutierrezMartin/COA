@@ -5,6 +5,7 @@ description = "Governed, citation-first evidence atlas for Clinical Outcome Asse
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "docling-core[chunking]>=2.48",
     "httpx>=0.27",
     "numpy>=1.26",
     "pgvector>=0.3",
@@ -17,6 +18,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# GPU-friendly heavy steps: PDF parsing, embeddings, reranking. Installed on Colab
+# and in the ml CI job; the core package and its tests do not need them.
+ml = [
+    "docling>=2.50",
+    "sentence-transformers>=3.0",
+]
 
 [project.scripts]
 coa = "coa.cli:app"

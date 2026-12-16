@@ -70,6 +70,7 @@ def db_migrate(root: Optional[Path] = RootOpt) -> None:
 
 class Step(str, Enum):
     download = "download"
+    parse = "parse"
 
 
 def _data_dir() -> Path:
@@ -81,18 +82,30 @@ def _data_dir() -> Path:
 @app.command()
 def ingest(
     source: str = typer.Option(..., "--source", help="Source id from registry/sources.yaml."),
-    step: Step = typer.Option(Step.download, "--step", help="Pipeline step to run."),
+    step: Optional[Step] = typer.Option(None, "--step", help="Run only this step (default: all)."),
     file: Optional[Path] = typer.Option(None, "--file", help="Use a local copy instead of downloading."),
 ) -> None:
     """Run the ingestion pipeline for one source."""
+    from coa.config import get_settings
     from coa.db import connect
-    from coa.ingest.download import IngestRefused, download
+    from coa.ingest import pipeline
+    from coa.ingest.download import IngestRefused
+    from coa.ingest.parse import ParseQualityError
 
+    settings = get_settings()
+    data_dir = _data_dir()
+    steps = [s for s in Step] if step is None else [step]
     try:
         with connect() as conn:
-            r = download(conn, source, _data_dir(), local_file=file)
-    except IngestRefused as exc:
+            if Step.download in steps:
+                r = pipeline.step_download(conn, source, data_dir, file)
+                state = "new version" if r.created else "unchanged"
+                typer.echo(f"[download] {r.source_id}: {state} (version {r.version_id}, sha256 {r.sha256[:12]})")
+            ref = pipeline.latest_version(conn, source, data_dir)
+            if Step.parse in steps:
+                chunks = pipeline.step_parse(conn, ref, data_dir, settings.chunk_max_tokens)
+                pages = {c.page for c in chunks}
+                typer.echo(f"[parse] {source}: {len(chunks)} chunks over {len(pages)} pages")
+    except (IngestRefused, ParseQualityError) as exc:
         typer.echo(f"ERROR {exc}", err=True)
         raise typer.Exit(2)
-    state = "new version" if r.created else "unchanged"
-    typer.echo(f"{r.source_id}: {state} (version {r.version_id}, sha256 {r.sha256[:12]}) -> {r.path}")
