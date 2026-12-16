@@ -31,15 +31,20 @@ keeping its provenance, licence and quality visible.
 
 ## Roadmap
 
-| Phase | Scope | Milestone |
-| --- | --- | --- |
-| F0 | Source registry, controlled vocabularies, data classification, eval questions v0 | No source enters without a verified licence (CI-enforced) |
-| F1 | End-to-end vertical slice: 3 FDA + 1 EMA document, ClinicalTrials.gov phase 3 breast cancer trials, layout-aware parsing, hybrid search, cited answers | First cited answer that opens the PDF at the exact region |
-| F2 | Instrument registry and entity resolution of trial outcome measures | Evidence Atlas matrix with visible gaps |
-| F3 | Evaluation: BM25 vs vector vs hybrid vs hybrid + reranker | Evaluation dashboard with confidence intervals |
-| F4 | Governance and security: RLS, audit log, QC checks, re-versioning, prompt-injection test | Live role switcher |
-| F5 | Bounded agent: SQL over the registry, hybrid retrieval, ClinicalTrials.gov | Visible traces, multi-hop evaluation |
-| F6 | Deployment, video, write-up | Public demo |
+The project grows by versions, without dates; each one works end to end and
+extends the previous one. Details, scope and acceptance criteria:
+[`docs/roadmap.md`](docs/roadmap.md). Design: [`docs/architecture.md`](docs/architecture.md).
+Threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md).
+
+| Version | Delivers |
+| --- | --- |
+| v0.0 Foundations (done) | Source registry, vocabularies, data classification, eval questions, CI |
+| v0.1 Cited answers | Ingestion of 3 guidances, hybrid search, minimal agent with traces, `coa ask` |
+| v0.2 Instrument map | Instrument registry, ClinicalTrials.gov ingestion, entity resolution |
+| v0.3 Measured | 80–100 questions, four search configurations, report with confidence intervals |
+| v0.4 Governed | Roles and RLS, threat model tests, audit, retention |
+| v0.5 Full agent and API | Six tools, citation verifier, budgets, replay, FastAPI with SSE |
+| v1.0 Showcase | Web with Product and How it works layers, public demo |
 
 ## Repository layout
 
@@ -47,7 +52,10 @@ keeping its provenance, licence and quality visible.
 registry/sources.yaml          # every source, with verified licence and classification
 registry/instruments.yaml      # instrument metadata (never items)
 registry/vocabulary/           # core outcomes, COA types, COSMIN properties
+docs/architecture.md           # system design
+docs/roadmap.md                # versions and acceptance criteria
 docs/governance/               # data classification and handling rules
+docs/security/                 # threat model
 eval/questions_v0.yaml         # evaluation questions, written before indexing
 scripts/validate_registry.py   # governance checks run in CI
 ```
