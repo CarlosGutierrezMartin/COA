@@ -42,7 +42,9 @@ class Retriever:
         sources: list[str] | None = None,
     ) -> RetrievalResult:
         top_k = top_k or self.settings.top_k
-        use_rr = (self.reranker is not None) if rerank_on is None else (rerank_on and self.reranker is not None)
+        if rerank_on and self.reranker is None:
+            raise ValueError("Reranking requested but no reranker is configured (COA_USE_RERANKER=false?)")
+        use_rr = (self.reranker is not None) if rerank_on is None else rerank_on
         t0 = time.perf_counter()
         hits = hybrid_search(
             conn, query, self.embedder,

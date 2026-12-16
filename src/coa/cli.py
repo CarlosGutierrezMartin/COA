@@ -14,6 +14,8 @@ app = typer.Typer(help="COA Evidence Atlas command line.", no_args_is_help=True)
 registry_app = typer.Typer(help="Source and instrument registry.", no_args_is_help=True)
 app.add_typer(registry_app, name="registry")
 db_app = typer.Typer(help="Database schema.", no_args_is_help=True)
+eval_app = typer.Typer(help="Evaluation.", no_args_is_help=True)
+app.add_typer(eval_app, name="eval")
 app.add_typer(db_app, name="db")
 
 RootOpt = typer.Option(None, "--root", help="Repository root (default: auto-detect).")
@@ -159,3 +161,43 @@ def search(
         typer.echo(f"{i}. [{h.source_id} p.{h.page}] {section} ({score})")
         typer.echo(f"   {h.text[:240].replace(chr(10), ' ')}")
     typer.echo(" ".join(f"{k}={v:.0f}" for k, v in res.timings_ms.items()))
+
+
+@eval_app.command("retrieval")
+def eval_retrieval(
+    output: Path = typer.Option(Path("reports/retrieval.md"), "--output", "-o"),
+    questions: Optional[Path] = typer.Option(None, "--questions"),
+    config: Optional[list[str]] = typer.Option(
+        None, "--config", help="fts, vector, hybrid, hybrid+rerank (default: all)."
+    ),
+    k: int = typer.Option(8, "-k"),
+    root: Optional[Path] = RootOpt,
+) -> None:
+    """Compute recall@k and MRR per search configuration and write a Markdown report."""
+    from coa.config import EMBEDDING_REVISION, RERANKER_REVISION, get_settings
+    from coa.db import connect
+    from coa.eval.retrieval import CONFIGS, evaluate, ingested_sources, report, select_questions
+
+    configs = config or list(CONFIGS)
+    unknown = set(configs) - set(CONFIGS)
+    if unknown:
+        typer.echo(f"Unknown configuration(s): {', '.join(sorted(unknown))}", err=True)
+        raise typer.Exit(2)
+    settings = get_settings()
+    qpath = questions or (_root(root) / "eval" / "questions_v0.yaml")
+    retriever = _retriever(settings, need_reranker="hybrid+rerank" in configs)
+    with connect() as conn:
+        available = ingested_sources(conn)
+        chosen, skipped = select_questions(qpath, available)
+        if not chosen:
+            typer.echo("No scorable questions: ingest the v0.1 sources first.", err=True)
+            raise typer.Exit(1)
+        results = evaluate(conn, retriever, chosen, configs, k)
+    meta = {"questions": qpath.name, "sources": ", ".join(sorted(available)),
+            "embeddings": f"bge-m3@{EMBEDDING_REVISION[:7]}", "reranker": f"bge-reranker-v2-m3@{RERANKER_REVISION[:7]}",
+            "candidates": settings.hybrid_candidates, "rrf_k": settings.rrf_k}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(report(results, skipped, k, meta), encoding="utf-8")
+    for cr in results:
+        typer.echo(f"{cr.name:14s} recall@{k}={cr.mean('recall'):.3f} MRR={cr.mean('reciprocal_rank'):.3f}")
+    typer.echo(f"report -> {output}")
