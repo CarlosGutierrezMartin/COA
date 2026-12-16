@@ -36,7 +36,7 @@ def mock_client(seen: list[dict]) -> httpx.Client:
 
 def test_fetch_follows_page_tokens_and_sends_filters():
     seen: list[dict] = []
-    studies = list(fetch_studies(mock_client(seen)))
+    studies = list(fetch_studies(mock_client(seen), sleep=lambda s: None))
     assert [s["protocolSection"]["identificationModule"]["nctId"] for s in studies] == [
         "NCT00000001", "NCT00000002", "NCT00000003"]
     assert seen[0]["query.cond"] == "breast cancer"
@@ -46,7 +46,28 @@ def test_fetch_follows_page_tokens_and_sends_filters():
 
 
 def test_fetch_max_pages():
-    assert len(list(fetch_studies(mock_client([]), max_pages=1))) == 2
+    assert len(list(fetch_studies(mock_client([]), max_pages=1, sleep=lambda s: None))) == 2
+
+
+def test_fetch_backs_off_on_429():
+    calls, slept = [], []
+    p1 = pages()[0] | {"nextPageToken": None}
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) < 3:
+            return httpx.Response(429, headers={"Retry-After": "7"})
+        return httpx.Response(200, json=p1)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    assert len(list(fetch_studies(client, sleep=slept.append))) == 2
+    assert slept == [7.0, 7.0]
+
+
+def test_fetch_gives_up_after_retries():
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(503)))
+    with pytest.raises(httpx.HTTPStatusError):
+        list(fetch_studies(client, retries=2, sleep=lambda s: None))
 
 
 def test_parse_drops_personal_data_and_keeps_outcomes_verbatim():

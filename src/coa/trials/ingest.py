@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
@@ -127,14 +128,42 @@ def parse_study(study: dict) -> Trial:
     )
 
 
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+
+def _get(client: httpx.Client, params: dict, *, retries: int, sleep: Callable[[float], None]) -> httpx.Response:
+    """GET with backoff on rate limits and transient errors, honouring Retry-After."""
+    for attempt in range(retries + 1):
+        try:
+            r = client.get(API_URL, params=params)
+        except httpx.TransportError:
+            if attempt == retries:
+                raise
+            sleep(min(2 ** attempt * 2, 60))
+            continue
+        if r.status_code not in RETRY_STATUSES or attempt == retries:
+            r.raise_for_status()
+            return r
+        after = r.headers.get("Retry-After", "")
+        sleep(float(after) if after.isdigit() else min(2 ** attempt * 2, 60))
+    raise AssertionError("unreachable")
+
+
 def fetch_studies(
     client: httpx.Client | None = None,
     *,
     page_size: int = 200,
     max_pages: int | None = None,
     params: dict | None = None,
+    retries: int = 6,
+    min_interval: float = 1.5,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> Iterator[dict]:
-    """Yield raw study records, following nextPageToken."""
+    """Yield raw study records, following nextPageToken.
+
+    Pages are requested at most once every ``min_interval`` seconds to stay
+    well under the API's rate limit.
+    """
     own = client is None
     client = client or httpx.Client(timeout=60, headers={"Accept": "application/json"})
     try:
@@ -143,9 +172,9 @@ def fetch_studies(
             q = {**QUERY, **(params or {}), "pageSize": page_size, "format": "json"}
             if token:
                 q["pageToken"] = token
-            r = client.get(API_URL, params=q)
-            r.raise_for_status()
-            body = r.json()
+            if pages:
+                sleep(min_interval)
+            body = _get(client, q, retries=retries, sleep=sleep).json()
             yield from body.get("studies") or []
             pages += 1
             token = body.get("nextPageToken")
