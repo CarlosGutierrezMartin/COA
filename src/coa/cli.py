@@ -434,11 +434,11 @@ def eval_resolution(
     seed: int = typer.Option(0, "--seed"),
 ) -> None:
     """Precision and recall of instrument resolution on the labelled sample, with 95 % CIs."""
-    from coa.db import connect
     from coa.eval.resolution import LabelError, report, score
+    from coa.instruments.sync import load_instruments
 
-    with connect() as conn:
-        known = {r[0] for r in conn.execute("select id from instruments").fetchall()}
+    # No database needed: the key file next to the sample holds the predictions.
+    known = {i["id"] for i in load_instruments(_root(None))}
     try:
         sc = score(sample, known, seed=seed)
     except LabelError as exc:
