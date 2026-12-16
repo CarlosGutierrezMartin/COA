@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from enum import Enum
 from typing import Optional
 
 import typer
@@ -65,3 +66,33 @@ def db_migrate(root: Optional[Path] = RootOpt) -> None:
     with connect(register_vector=False) as conn:
         applied = migrate(conn, _root(root) / "db" / "migrations")
     typer.echo(f"applied {len(applied)} migration(s): {', '.join(applied) or '-'}")
+
+
+class Step(str, Enum):
+    download = "download"
+
+
+def _data_dir() -> Path:
+    from coa.config import get_settings
+
+    return Path(get_settings().data_dir)
+
+
+@app.command()
+def ingest(
+    source: str = typer.Option(..., "--source", help="Source id from registry/sources.yaml."),
+    step: Step = typer.Option(Step.download, "--step", help="Pipeline step to run."),
+    file: Optional[Path] = typer.Option(None, "--file", help="Use a local copy instead of downloading."),
+) -> None:
+    """Run the ingestion pipeline for one source."""
+    from coa.db import connect
+    from coa.ingest.download import IngestRefused, download
+
+    try:
+        with connect() as conn:
+            r = download(conn, source, _data_dir(), local_file=file)
+    except IngestRefused as exc:
+        typer.echo(f"ERROR {exc}", err=True)
+        raise typer.Exit(2)
+    state = "new version" if r.created else "unchanged"
+    typer.echo(f"{r.source_id}: {state} (version {r.version_id}, sha256 {r.sha256[:12]}) -> {r.path}")
