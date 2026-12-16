@@ -33,7 +33,7 @@ Delivery     FastAPI (SSE step streaming) → web: Product layer · How it works
 | Area | Choice | Why | Rejected |
 | --- | --- | --- | --- |
 | Language and tooling | Python 3.12, `uv`, Pydantic v2 | One language for pipeline, harness and API; typed contracts | Poetry, pip-tools |
-| Database | PostgreSQL 16 on Supabase with pgvector, full-text search and RLS | One source of truth: lineage, permissions and vectors queried together in SQL | Separate vector DB |
+| Database | PostgreSQL 17 on Supabase with pgvector, full-text search and RLS | One source of truth: lineage, permissions and vectors queried together in SQL | Separate vector DB |
 | Parsing | Docling (MIT), lossless JSON export, OCR only when there is no text layer | Keeps section structure, tables, pages and boxes when available | Hand-written PyMuPDF, paid services |
 | Chunking | Docling `HybridChunker` (structure + token aware, repeated table headers) | Chunks that respect sections and tables | Fixed-size windows |
 | Embeddings | `BAAI/bge-m3`, local (MIT, 1024 dims, 8192 tokens, multilingual), pinned revision | Spanish questions over English sources; no data leaves for embedding | Hosted embedding APIs |
