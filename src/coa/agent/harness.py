@@ -39,8 +39,10 @@ answer that part, mark claims whose support is partial (support="partial", and s
 how it is limited: population, setting, date, scope), and state in not_covered what is missing. \
 Abstain (abstain=true) only when nothing in the passages bears on the question. Do not answer \
 from general knowledge and do not extend a statement beyond what the passage says.
-- Keep the source's own hedging: "should", "may", "recommends" and "requires" are different \
-claims. Note when guidance is draft or nonbinding if the passage says so.
+- Quote figures, dates, instrument names and regulatory requirements exactly (support="verbatim"). \
+Keep the source's own hedging: "should", "may", "recommends" and "requires" are different claims. \
+Note when guidance is draft or nonbinding if the passage says so. Do not merge FDA and EMA \
+positions into one recommendation: attribute each.
 - Write the claims in the language of the question.
 - This system maps regulatory and methodological evidence. It does not give clinical advice and \
 does not recommend instruments or treatments for a patient or a trial: if asked to, abstain and \
@@ -76,7 +78,7 @@ class Citation:
 class AnswerClaim:
     text: str
     citations: list[Citation]
-    support: str = "direct"
+    support: str = "supported"  # verbatim | supported | partial (docs/governance/health-answers.md)
 
 
 @dataclass

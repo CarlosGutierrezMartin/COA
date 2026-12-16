@@ -55,7 +55,7 @@ def test_agent_loop_over_openai_compatible_server():
                 "name": "submit_answer", "arguments": json.dumps({
                     "abstain": False, "abstain_reason": None, "not_covered": None,
                     "claims": [{"text": "Physical function is a core outcome.", "chunk_ids": [7],
-                                "support": "direct"}]})}}
+                                "support": "supported"}]})}}
         return httpx.Response(200, json={"model": body["model"], "choices": [{
             "finish_reason": "tool_calls", "message": {"content": None, "tool_calls": [tc]}}],
             "usage": {"prompt_tokens": 500, "completion_tokens": 50}})

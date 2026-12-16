@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     # about 49 s per query for 40 candidates (measured in the ml CI job, 4 CPUs).
     use_reranker: bool | Literal["auto"] = Field(default="auto", validation_alias="COA_USE_RERANKER")
 
+    @property
+    def agent_model(self) -> str:
+        """COA_AGENT_MODEL, or the default for the provider: an open-weights model
+        served by Ollama/vLLM, or Claude Opus 5.5 for the Claude API."""
+        if self.agent_model_override:
+            return self.agent_model_override
+        return "claude-opus-5-5" if self.llm_provider == "anthropic" else "qwen3:8b"
+
     def reranker_enabled(self) -> bool:
         if self.use_reranker == "auto":
             from coa.ingest.embed import pick_device
@@ -52,7 +60,7 @@ class Settings(BaseSettings):
     # Agent / LLM. provider "anthropic" (Claude API) or "openai_compatible"
     # (Ollama, vLLM or any /v1/chat/completions server with function tools).
     llm_provider: Literal["anthropic", "openai_compatible"] = Field(
-        default="anthropic", validation_alias="COA_LLM_PROVIDER")
+        default="openai_compatible", validation_alias="COA_LLM_PROVIDER")
     llm_base_url: str = Field(default="http://localhost:11434/v1", validation_alias="COA_LLM_BASE_URL")
     llm_api_key: str | None = Field(default=None, validation_alias="COA_LLM_API_KEY")
     # USD per million tokens for providers outside the built-in Claude price table
@@ -60,7 +68,7 @@ class Settings(BaseSettings):
     llm_price_input: float | None = Field(default=None, validation_alias="COA_LLM_PRICE_INPUT")
     llm_price_output: float | None = Field(default=None, validation_alias="COA_LLM_PRICE_OUTPUT")
     anthropic_api_key: str | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
-    agent_model: str = Field(default="claude-opus-5-5", validation_alias="COA_AGENT_MODEL")
+    agent_model_override: str | None = Field(default=None, validation_alias="COA_AGENT_MODEL")
     agent_effort: str = Field(default="medium", validation_alias="COA_AGENT_EFFORT")
     agent_max_model_calls: int = Field(default=8, validation_alias="COA_AGENT_MAX_MODEL_CALLS")
     agent_max_total_tokens: int = Field(default=200_000, validation_alias="COA_AGENT_MAX_TOTAL_TOKENS")

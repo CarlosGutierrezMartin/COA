@@ -24,9 +24,11 @@ class GetPassageInput(_Strict):
 class Claim(_Strict):
     text: str = Field(description="One factual statement, in the language of the question.")
     chunk_ids: list[int] = Field(description="chunk_ids of the passages that support this statement.")
-    support: Literal["direct", "partial"] = Field(
-        description="direct: the cited passages state this. partial: they support it only in part "
-        "(narrower scope, other population or context); say how in the text.")
+    support: Literal["verbatim", "supported", "partial"] = Field(
+        description="verbatim: the passage says practically the same (quote figures, dates, names and "
+        "requirements exactly). supported: a faithful synthesis of the cited passages. partial: they "
+        "support it only in part (narrower scope, other population, jurisdiction or date); say which "
+        "part in the text.")
 
 
 class SubmitAnswerInput(_Strict):

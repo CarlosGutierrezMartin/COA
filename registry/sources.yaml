@@ -22,6 +22,7 @@ sources:
     format: pdf
     phase: F1
     classification: P1_public_redistributable
+    contains_personal_data: false
     licence:
       summary: "US federal government work; FDA states site content is public domain unless noted."
       terms_url: https://www.fda.gov/website-policies
@@ -44,6 +45,7 @@ sources:
     format: pdf
     phase: F1
     classification: P1_public_redistributable
+    contains_personal_data: false
     licence:
       summary: "US federal government work; FDA states site content is public domain unless noted."
       terms_url: https://www.fda.gov/website-policies
@@ -67,6 +69,7 @@ sources:
     format: pdf
     phase: F1
     classification: P1_public_redistributable
+    contains_personal_data: false
     licence:
       summary: "US federal government work; FDA states site content is public domain unless noted."
       terms_url: https://www.fda.gov/website-policies
@@ -93,6 +96,7 @@ sources:
     format: pdf
     phase: F1
     classification: P1_public_redistributable
+    contains_personal_data: false
     licence:
       summary: "EMA content may be reproduced/distributed, commercially or not, if EMA is acknowledged as source. Third-party content excluded."
       terms_url: https://www.ema.europa.eu/en/about-us/legal-notice
@@ -111,6 +115,7 @@ sources:
     format: json_api
     phase: F1
     classification: P1_public_redistributable
+    contains_personal_data: false
     licence:
       summary: "Free access. When redistributing: attribute source, show processing date, describe modifications, keep data current, claim no ownership. Some records may contain third-party material."
       terms_url: https://classic.clinicaltrials.gov/ct2/about-site/terms-conditions
@@ -132,6 +137,7 @@ sources:
     format: html
     phase: F2
     classification: P2_public_restricted
+    contains_personal_data: false
     licence:
       summary: "Free to use in research, but no distribution of copies to third parties without written agreement, no derivative works, no incorporation into materials for sale."
       terms_url: https://healthcaredelivery.cancer.gov/pro-ctcae/terms_of_use.html
@@ -153,6 +159,7 @@ sources:
     format: unknown
     phase: F5
     classification: P1_public_redistributable
+    contains_personal_data: false
     licence:
       summary: "FDA site content public domain unless noted. Not an FDA endorsement of any COA."
       terms_url: https://www.fda.gov/website-policies

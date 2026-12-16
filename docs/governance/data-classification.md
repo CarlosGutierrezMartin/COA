@@ -31,3 +31,9 @@ decides what is stored, who can retrieve it and what the UI may display.
    downstream use of each chunk are written to `audit_log`.
 8. **No clinical advice.** The system maps evidence; it does not recommend
    instruments or treatments. This statement is shown in the UI.
+
+## Personal data
+
+Every source must declare `contains_personal_data: false`. Sources with
+personal or patient data are out of scope and the validator rejects them. See
+[`regulatory.md`](regulatory.md).

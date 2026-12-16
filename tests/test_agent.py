@@ -36,7 +36,7 @@ def search_then_answer(request, n):
     cid = chunk_ids_in(request)[0]
     return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "not_covered": None, "claims": [
         {"text": "FDA recommends a core set of PROs including symptoms and physical function.",
-         "chunk_ids": [cid], "support": "direct"}]}))
+         "chunk_ids": [cid], "support": "supported"}]}))
 
 
 def test_answer_cites_page_and_version_and_trace_is_stored(conn, tools):
@@ -61,7 +61,7 @@ def test_unverifiable_citation_is_repaired_or_dropped(tools):
         if n == 0:
             return response(tool_use("search_evidence", {"query": "PRO-CTCAE", "coa_type": None, "sources": None}))
         return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "not_covered": None, "claims": [
-            {"text": "Invented claim.", "chunk_ids": [999999], "support": "direct"}]}))
+            {"text": "Invented claim.", "chunk_ids": [999999], "support": "supported"}]}))
 
     model = ScriptedModel(script)
     ans = Agent(model, tools, MemoryTrace(), model="claude-opus-5-5").ask(Q)
@@ -77,7 +77,7 @@ def test_budget_exhaustion_returns_flagged_partial_answer(tools):
             cids = [int(x) for x in __import__("re").findall(
                 r'chunk_id="(\d+)"', str(request["messages"]))]
             return response(tool_use("submit_answer", {"abstain": False, "abstain_reason": None, "not_covered": None, "claims": [
-                {"text": "Partial claim.", "chunk_ids": [cids[0]], "support": "direct"}]}))
+                {"text": "Partial claim.", "chunk_ids": [cids[0]], "support": "supported"}]}))
         return response(tool_use("search_evidence", {"query": f"q{n}", "coa_type": None, "sources": None}))
 
     trace = MemoryTrace()

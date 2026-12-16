@@ -52,6 +52,8 @@ def check_sources(sources: list[dict]) -> list[str]:
         # Governance rule: non-redistributable material can only be P2 (metadata only) or P3.
         if lic.get("redistribution_allowed") is False and s.get("classification") == "P1_public_redistributable":
             errors.append(f"source {sid}: not redistributable but classified P1")
+        if s.get("contains_personal_data") is not False:
+            errors.append(f"source {sid}: contains_personal_data must be explicitly false; personal or patient data is out of scope")
     return errors
 
 
