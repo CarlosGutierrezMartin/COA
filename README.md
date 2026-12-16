@@ -57,15 +57,17 @@ docs/roadmap.md                # versions and acceptance criteria
 docs/governance/               # data classification and handling rules
 docs/security/                 # threat model
 eval/questions_v0.yaml         # evaluation questions, written before indexing
-scripts/validate_registry.py   # governance checks run in CI
+src/coa/                       # package and `coa` CLI
 ```
 
 ## Run the checks
 
+Requires [uv](https://docs.astral.sh/uv/).
+
 ```bash
-pip install "pyyaml>=6.0" "pytest>=8"
-python scripts/validate_registry.py
-pytest -q
+uv sync --extra dev
+uv run coa registry validate
+uv run pytest -q
 ```
 
 ## Key references

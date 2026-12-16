@@ -1,14 +1,20 @@
-import importlib.util
 from pathlib import Path
 
+from typer.testing import CliRunner
+
+from coa.cli import app
+from coa.registry import validate as vr
+
 ROOT = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("validate_registry", ROOT / "scripts" / "validate_registry.py")
-vr = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(vr)
 
 
 def test_repository_registry_is_valid():
     assert vr.validate(ROOT) == []
+
+
+def test_cli_validate_passes_on_repo():
+    result = CliRunner().invoke(app, ["registry", "validate", "--root", str(ROOT)])
+    assert result.exit_code == 0, result.output
 
 
 def test_unverified_source_is_rejected():

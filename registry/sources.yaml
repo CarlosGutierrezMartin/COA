@@ -1,7 +1,7 @@
 # Source registry — every document or dataset that may enter the index.
 #
 # Rule: no source is ingested unless it has an entry here with a verified
-# licence/terms of use. The validator (scripts/validate_registry.py) enforces it.
+# licence/terms of use. The validator (`coa registry validate`) enforces it.
 #
 # classification (see docs/governance/data-classification.md):
 #   P1_public_redistributable  -> text may be indexed and shown with attribution

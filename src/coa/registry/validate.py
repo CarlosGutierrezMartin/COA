@@ -1,7 +1,7 @@
 """Validate the source registry, instrument registry, vocabularies and eval set.
 
 Fails (exit 1) when a governance rule is broken, so CI blocks the change.
-Usage: python scripts/validate_registry.py [repo_root]
+Usage: coa registry validate [--root PATH]
 """
 from __future__ import annotations
 
@@ -119,16 +119,3 @@ def validate(root: Path) -> list[str]:
         if not data.get("source"):
             errors.append(f"vocabulary {vocab.name}: missing source")
     return errors
-
-
-def main() -> int:
-    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
-    errors = validate(root)
-    for e in errors:
-        print(f"ERROR {e}")
-    print(f"{len(errors)} error(s)")
-    return 1 if errors else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

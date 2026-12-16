@@ -5,13 +5,14 @@ on:
 permissions:
   contents: read
 jobs:
-  registry:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
-      - run: pip install "pyyaml>=6.0" "pytest>=8"
-      - run: python scripts/validate_registry.py
-      - run: pytest -q
+          enable-cache: true
+      - run: uv sync --locked --extra dev
+      - run: uv run coa --help
+      - run: uv run coa registry validate
+      - run: uv run pytest -q
