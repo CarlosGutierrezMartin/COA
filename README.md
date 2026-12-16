@@ -41,7 +41,7 @@ Threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md).
 | --- | --- |
 | v0.0 Foundations (done) | Source registry, vocabularies, data classification, eval questions, CI |
 | v0.1 Cited answers (in review) | Ingestion of 3 guidances, hybrid search, minimal agent with traces, `coa ask` |
-| v0.2 Instrument map | Instrument registry, ClinicalTrials.gov ingestion, entity resolution |
+| v0.2 Instrument map (in review) | Instrument registry, ClinicalTrials.gov ingestion, entity resolution |
 | v0.3 Measured | 80–100 questions, four search configurations, report with confidence intervals |
 | v0.4 Governed and careful | Roles and RLS, threat model tests, audit, health answer policy |
 | v0.5 Full agent and export | Six tools, citation verifier, budgets, replay, open model vs Claude, static export |
@@ -117,6 +117,24 @@ uv run coa ask --replay tests/fixtures/agent_runs/q001_synthetic.json   # no API
 date, page) and how strongly the passages support it; when the sources cover
 only part of a question it says which part is not covered. The run is stored
 in `agent_runs` and `agent_steps`.
+
+### 5. Instrument map (v0.2)
+
+```bash
+uv run coa trials ingest                     # ClinicalTrials.gov API v2: breast cancer, phase 3, interventional
+uv run coa resolve                           # outcome text -> registry instruments, with method and confidence
+uv run coa instruments                       # licence state, licensor, trials per instrument
+uv run coa trials --instrument eortc-qlq-c30 # NCT ids with the outcome text as registered
+uv run coa review export queue.csv           # low-confidence links for a person to decide
+uv run coa review import queue.csv --reviewer "Your name"
+uv run coa eval resolution-sample            # blind sample to label, then:
+uv run coa eval resolution                   # precision and recall with 95 % intervals
+```
+
+Re-running `coa trials ingest` writes nothing unless a study changed upstream.
+Contact details are dropped before storage, and outcome text is never edited.
+A weekly workflow (`.github/workflows/trials-weekly.yml`) keeps the data
+current once the `SUPABASE_DB_URL` repository secret exists.
 
 ### Tests
 

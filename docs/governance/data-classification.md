@@ -37,3 +37,14 @@ decides what is stored, who can retrieve it and what the UI may display.
 Every source must declare `contains_personal_data: false`. Sources with
 personal or patient data are out of scope and the validator rejects them. See
 [`regulatory.md`](regulatory.md).
+
+### ClinicalTrials.gov records
+
+Study records name investigators and contacts (names, phone numbers, e-mail
+addresses). Those fields are never stored: ingestion keeps only the
+identification, status, conditions, design and outcomes modules, and the
+lead sponsor and collaborators (organisations). A database check rejects any
+record that still carries `contactsLocationsModule` or posted results. Outcome
+measures are stored verbatim; entity resolution writes links in a separate
+table and never edits them. Every listing shows the attribution, the
+processing date and the modifications, as the ClinicalTrials.gov terms ask.
