@@ -41,7 +41,11 @@ class Settings(BaseSettings):
 
     # Agent
     anthropic_api_key: str | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
-    agent_model: str = Field(default="claude-sonnet-5-5", validation_alias="COA_AGENT_MODEL")
+    agent_model: str = Field(default="claude-opus-5-5", validation_alias="COA_AGENT_MODEL")
+    agent_effort: str = Field(default="medium", validation_alias="COA_AGENT_EFFORT")
+    agent_max_model_calls: int = Field(default=8, validation_alias="COA_AGENT_MAX_MODEL_CALLS")
+    agent_max_total_tokens: int = Field(default=200_000, validation_alias="COA_AGENT_MAX_TOTAL_TOKENS")
+    agent_max_cost_usd: float = Field(default=0.50, validation_alias="COA_AGENT_MAX_COST_USD")
 
 
 @lru_cache

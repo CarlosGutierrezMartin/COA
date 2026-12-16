@@ -201,3 +201,50 @@ def eval_retrieval(
     for cr in results:
         typer.echo(f"{cr.name:14s} recall@{k}={cr.mean('recall'):.3f} MRR={cr.mean('reciprocal_rank'):.3f}")
     typer.echo(f"report -> {output}")
+
+
+@app.command()
+def ask(
+    question: str = typer.Argument("", help="Question in natural language (taken from the recording with --replay)."),
+    record: Optional[Path] = typer.Option(None, "--record", help="Save model and tool responses as a replay fixture."),
+    replay: Optional[Path] = typer.Option(None, "--replay", help="Replay a recorded run (no API, no database)."),
+    json_out: bool = typer.Option(False, "--json", help="Print the structured answer as JSON."),
+) -> None:
+    """Answer a question with citations (source, version, page) and store its trace."""
+    import json as _json
+
+    from coa.agent.harness import Agent, Budget, render
+    from coa.agent.model import AnthropicModelClient
+    from coa.agent.replay import Recording, RecordingModelClient, RecordingTools, ReplayModelClient, ReplayTools
+    from coa.agent.tools import DbTools
+    from coa.agent.trace import DbTrace, MemoryTrace
+    from coa.config import get_settings
+    from coa.db import connect
+
+    settings = get_settings()
+    if replay:
+        rec = Recording.load(replay)
+        agent = Agent(ReplayModelClient(rec), ReplayTools(rec), MemoryTrace(), model=rec.model,
+                      effort=rec.effort, budget=Budget(**rec.budget), replayed=True)
+        answer = agent.ask(rec.question)
+    else:
+        if not question.strip():
+            typer.echo("Give a question, or --replay a recording.", err=True)
+            raise typer.Exit(2)
+        if not settings.anthropic_api_key:
+            typer.echo("ANTHROPIC_API_KEY is not set (put it in .env or the environment).", err=True)
+            raise typer.Exit(2)
+        budget = Budget(settings.agent_max_model_calls, settings.agent_max_total_tokens, settings.agent_max_cost_usd)
+        with connect() as conn:
+            tools = DbTools(conn, _retriever(settings))
+            client = AnthropicModelClient(settings.anthropic_api_key)
+            rec = Recording(question, settings.agent_model, settings.agent_effort, budget.__dict__)
+            if record:
+                client, tools = RecordingModelClient(client, rec), RecordingTools(tools, rec)
+            agent = Agent(client, tools, DbTrace(conn), model=settings.agent_model,
+                          effort=settings.agent_effort, budget=budget)
+            answer = agent.ask(question)
+        if record:
+            rec.save(record)
+            typer.echo(f"recorded -> {record}", err=True)
+    typer.echo(_json.dumps(answer.to_dict(), indent=1, ensure_ascii=False) if json_out else render(answer))
