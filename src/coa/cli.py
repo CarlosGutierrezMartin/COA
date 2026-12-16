@@ -231,9 +231,6 @@ def ask(
         if not question.strip():
             typer.echo("Give a question, or --replay a recording.", err=True)
             raise typer.Exit(2)
-        if not settings.anthropic_api_key:
-            typer.echo("ANTHROPIC_API_KEY is not set (put it in .env or the environment).", err=True)
-            raise typer.Exit(2)
         budget = Budget(settings.agent_max_model_calls, settings.agent_max_total_tokens, settings.agent_max_cost_usd)
         with connect() as conn:
             tools = DbTools(conn, _retriever(settings))
@@ -248,3 +245,26 @@ def ask(
             rec.save(record)
             typer.echo(f"recorded -> {record}", err=True)
     typer.echo(_json.dumps(answer.to_dict(), indent=1, ensure_ascii=False) if json_out else render(answer))
+
+
+@app.command()
+def qc(
+    report_path: Optional[Path] = typer.Option(None, "--report", help="Write the Markdown report here."),
+    allow_drop: Optional[list[str]] = typer.Option(
+        None, "--allow-drop", help="Source id whose chunk-count drop is explained and accepted."),
+) -> None:
+    """Run the blocking ingestion quality checks (non-zero exit on failure)."""
+    from coa.db import connect
+    from coa.qc import report, run_checks
+
+    with connect() as conn:
+        checks = run_checks(conn, set(allow_drop or []))
+    md = report(checks)
+    if report_path:
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(md, encoding="utf-8")
+    failed = [c for c in checks if c.blocking and not c.passed]
+    for c in checks:
+        if c.blocking:
+            typer.echo(f"{'PASS' if c.passed else 'FAIL'}  {c.name}: {c.detail}")
+    raise typer.Exit(1 if failed else 0)

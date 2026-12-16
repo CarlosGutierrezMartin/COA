@@ -37,6 +37,8 @@ class AnthropicModelClient:
     """
 
     def __init__(self, api_key: str | None = None):
+        """Credentials: an explicit key (ANTHROPIC_API_KEY in .env), otherwise whatever the SDK
+        resolves from the environment, including an ``ant auth login`` profile."""
         import anthropic
 
         self._client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()

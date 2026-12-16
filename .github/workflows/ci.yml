@@ -32,6 +32,22 @@ jobs:
           COA_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: uv run coa db migrate
       - run: uv run pytest -q
+      - name: Quality checks on the fixture corpus
+        env:
+          COA_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          uv run coa registry sync
+          uv run python -m tests.ci_load_fixture
+          uv run coa qc --report qc_report.md
+      - name: Publish QC report
+        if: always()
+        run: test -f qc_report.md && cat qc_report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qc-report
+          path: qc_report.md
+          if-no-files-found: ignore
 
   # Real models (bge-m3, bge-reranker-v2-m3, Docling) on CPU. Several GB of
   # downloads, cached between runs; runs on pull requests, main and on demand.
