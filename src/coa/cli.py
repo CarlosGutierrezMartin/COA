@@ -17,6 +17,10 @@ db_app = typer.Typer(help="Database schema.", no_args_is_help=True)
 eval_app = typer.Typer(help="Evaluation.", no_args_is_help=True)
 app.add_typer(eval_app, name="eval")
 app.add_typer(db_app, name="db")
+trials_app = typer.Typer(help="ClinicalTrials.gov studies (breast cancer, phase 3, interventional).")
+app.add_typer(trials_app, name="trials")
+review_app = typer.Typer(help="Review queue for low-confidence instrument links.", no_args_is_help=True)
+app.add_typer(review_app, name="review")
 
 RootOpt = typer.Option(None, "--root", help="Repository root (default: auto-detect).")
 
@@ -276,3 +280,170 @@ def qc(
         if c.blocking:
             typer.echo(f"{'PASS' if c.passed else 'FAIL'}  {c.name}: {c.detail}")
     raise typer.Exit(1 if failed else 0)
+
+
+def _attribution(conn) -> None:
+    from coa.instruments.report import data_freshness
+    from coa.trials.ingest import ATTRIBUTION, MODIFICATIONS
+
+    n, last = data_freshness(conn)
+    typer.echo(f"\n{ATTRIBUTION} {n} studies; data processed on {last or '-'}.")
+    typer.echo(f"Modifications: {MODIFICATIONS}")
+
+
+@trials_app.callback(invoke_without_command=True)
+def trials(
+    ctx: typer.Context,
+    instrument: Optional[str] = typer.Option(None, "--instrument", help="Registry instrument id."),
+) -> None:
+    """List trials that declare an instrument, with the outcome text as registered."""
+    if ctx.invoked_subcommand is not None:
+        return
+    if not instrument:
+        typer.echo(ctx.get_help())
+        raise typer.Exit(0)
+    from coa.db import connect
+    from coa.instruments.report import trials_for_instrument
+
+    with connect() as conn:
+        if not conn.execute("select 1 from instruments where id = %s", (instrument,)).fetchone():
+            typer.echo(f"ERROR unknown instrument {instrument!r}; see `coa instruments`", err=True)
+            raise typer.Exit(2)
+        rows = trials_for_instrument(conn, instrument)
+        ncts = sorted({r.nct_id for r in rows})
+        typer.echo(f"{instrument}: {len(ncts)} trial(s), {len(rows)} outcome(s)")
+        for r in rows:
+            note = "" if r.review_status == "auto_accepted" else " [accepted by reviewer]"
+            typer.echo(f"{r.nct_id}  {r.kind:<9}  {r.measure}{note}")
+            if r.time_frame:
+                typer.echo(f"{'':13}time frame: {r.time_frame}")
+        _attribution(conn)
+
+
+@trials_app.command("ingest")
+def trials_ingest(
+    max_pages: Optional[int] = typer.Option(None, "--max-pages", help="Stop after this many API pages."),
+    from_file: Optional[Path] = typer.Option(None, "--from-file", help="Read API v2 JSON pages from a file instead of the network."),
+) -> None:
+    """Fetch phase 3 interventional breast cancer trials from ClinicalTrials.gov API v2."""
+    import json
+
+    from coa.db import connect
+    from coa.trials.ingest import fetch_studies, ingest
+
+    if from_file:
+        body = json.loads(from_file.read_text(encoding="utf-8"))
+        studies = body.get("studies", []) if isinstance(body, dict) else body
+    else:
+        studies = fetch_studies(max_pages=max_pages)
+    with connect() as conn:
+        r = ingest(conn, studies, on_progress=lambda n: typer.echo(f"  {n} studies read"))
+        typer.echo(
+            f"trials: {len(r.inserted)} inserted, {len(r.updated)} updated, "
+            f"{len(r.unchanged)} unchanged, {len(r.rejected)} rejected"
+        )
+        for e in r.rejected[:20]:
+            typer.echo(f"  rejected: {e}", err=True)
+        _attribution(conn)
+
+
+@app.command()
+def resolve(
+    threshold: float = typer.Option(0.95, "--threshold", min=0.0, max=1.0, help="Auto-accept at or above this confidence."),
+) -> None:
+    """Link outcome text to registry instruments; low-confidence links go to review."""
+    from coa.db import connect
+    from coa.instruments.resolve import resolve_all
+
+    with connect() as conn:
+        r = resolve_all(conn, threshold=threshold)
+    typer.echo(
+        f"{r.outcomes} outcomes, {r.links} links: {r.auto_accepted} auto-accepted, "
+        f"{r.pending} pending review, {r.reviewed} decided by a reviewer; "
+        f"{r.written} written, {r.deleted} removed"
+    )
+
+
+@review_app.command("export")
+def review_export(out: Path = typer.Argument(..., help="CSV file to write.")) -> None:
+    """Write pending links to CSV; fill the decision column with accepted or rejected."""
+    from coa.db import connect
+    from coa.instruments.review import export_pending
+
+    with connect() as conn:
+        n = export_pending(conn, out)
+    typer.echo(f"{n} pending (text, instrument) pair(s) written to {out}")
+
+
+@review_app.command("import")
+def review_import(
+    file: Path = typer.Argument(..., exists=True, help="CSV produced by `coa review export`, filled in."),
+    reviewer: str = typer.Option(..., "--reviewer", help="Who made the decisions."),
+) -> None:
+    """Record a person's decisions. Nothing is written if any row is invalid."""
+    from coa.db import connect
+    from coa.instruments.review import ReviewFileError, import_decisions
+
+    try:
+        with connect() as conn:
+            r = import_decisions(conn, file, reviewer)
+    except ReviewFileError as exc:
+        typer.echo(f"ERROR {exc}", err=True)
+        raise typer.Exit(2)
+    typer.echo(f"{r.recorded} decision(s) recorded, {r.skipped_blank} blank row(s) skipped")
+
+
+@app.command()
+def instruments() -> None:
+    """Instruments with licence state, licensor and how many trials declare them."""
+    from coa.db import connect
+    from coa.instruments.report import instrument_rows
+
+    with connect() as conn:
+        rows = instrument_rows(conn)
+        typer.echo(f"{'instrument':<16} {'type':<6} {'primary':>7} {'second.':>7} {'trials':>6} {'review':>6}  licensor / licence")
+        for r in rows:
+            typer.echo(
+                f"{r.id:<16} {r.coa_type:<6} {r.primary_trials:>7} {r.secondary_trials:>7} {r.any_trials:>6} "
+                f"{r.pending:>6}  {r.licensor or '-'} / {r.licence}"
+            )
+        typer.echo("Counts are distinct NCT ids with a resolved link (automatic or accepted by a reviewer).")
+        _attribution(conn)
+
+
+@eval_app.command("resolution-sample")
+def eval_resolution_sample(
+    out: Path = typer.Argument(Path("eval/resolution_sample.csv")),
+    per_stratum: int = typer.Option(40, "--per-stratum"),
+    seed: int = typer.Option(0, "--seed"),
+) -> None:
+    """Draw a stratified sample of outcomes for a person to label (predictions hidden)."""
+    from coa.db import connect
+    from coa.eval.resolution import draw_sample, key_path
+
+    with connect() as conn:
+        key = draw_sample(conn, out, per_stratum=per_stratum, seed=seed)
+    typer.echo(f"{len(key['items'])} outcomes written to {out}; key in {key_path(out)}")
+    typer.echo("Fill true_instruments with registry ids separated by ';' (or 'none'), then run `coa eval resolution`.")
+
+
+@eval_app.command("resolution")
+def eval_resolution(
+    sample: Path = typer.Argument(Path("eval/resolution_sample.csv"), exists=True),
+    output: Path = typer.Option(Path("reports/resolution.md"), "--output", "-o"),
+    seed: int = typer.Option(0, "--seed"),
+) -> None:
+    """Precision and recall of instrument resolution on the labelled sample, with 95 % CIs."""
+    from coa.db import connect
+    from coa.eval.resolution import LabelError, report, score
+
+    with connect() as conn:
+        known = {r[0] for r in conn.execute("select id from instruments").fetchall()}
+    try:
+        sc = score(sample, known, seed=seed)
+    except LabelError as exc:
+        typer.echo(f"ERROR {exc}", err=True)
+        raise typer.Exit(2)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(report(sc, {"sample": sample.name}), encoding="utf-8")
+    typer.echo(report(sc, {"sample": sample.name}))

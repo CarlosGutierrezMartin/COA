@@ -81,3 +81,55 @@ jobs:
           uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           uv pip install -e ".[ml,dev]" reportlab
       - run: uv run --no-sync pytest -q -s tests/test_ml.py
+
+  # The real ClinicalTrials.gov API v2: checks our assumptions about its shape,
+  # then runs the whole v0.2 chain (ingest, resolve, instruments) on a
+  # throwaway database and publishes the coverage table in the job summary.
+  ctgov:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      COA_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+      COA_RUN_LIVE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --extra dev
+      - run: uv run pytest -q tests/test_trials_live.py
+      - name: Ingest, resolve and summarise
+        run: |
+          uv run coa db migrate
+          uv run coa registry sync
+          uv run coa trials ingest | tee ingest.txt
+          uv run coa trials ingest | tee ingest_again.txt
+          grep -q " 0 inserted, 0 updated" ingest_again.txt
+          uv run coa resolve | tee resolve.txt
+          uv run coa instruments | tee instruments.txt
+          uv run coa review export review_queue.csv
+          uv run coa eval resolution-sample eval_sample/resolution_sample.csv
+          {
+            echo '## ClinicalTrials.gov v0.2 run'
+            echo '```'
+            cat ingest.txt ingest_again.txt resolve.txt instruments.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ctgov-run
+          path: |
+            *.txt
+            review_queue.csv
+            eval_sample/
+          if-no-files-found: ignore

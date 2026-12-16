@@ -1,0 +1,41 @@
+name: trials-weekly
+# Keeps the ClinicalTrials.gov data current, as its terms of use ask.
+# Needs the repository secret SUPABASE_DB_URL (session pooler string);
+# without it the run does nothing and says so.
+on:
+  schedule:
+    - cron: "17 5 * * 1"  # Mondays 05:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: trials-weekly
+  cancel-in-progress: false
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Check the database secret
+        id: secret
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::notice::SUPABASE_DB_URL is not set; skipping the weekly ingestion."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.present == 'true'
+      - uses: astral-sh/setup-uv@v6
+        if: steps.secret.outputs.present == 'true'
+      - if: steps.secret.outputs.present == 'true'
+        run: uv sync --locked
+      - name: Migrate, sync, ingest, resolve
+        if: steps.secret.outputs.present == 'true'
+        run: |
+          uv run coa db migrate
+          uv run coa registry sync
+          uv run coa trials ingest | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run coa resolve | tee -a "$GITHUB_STEP_SUMMARY"

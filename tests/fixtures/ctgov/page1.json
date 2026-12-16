@@ -1,0 +1,158 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT00000001",
+     "briefTitle": "Trial one",
+     "officialTitle": "Trial one (official)"
+    },
+    "statusModule": {
+     "overallStatus": "COMPLETED",
+     "lastUpdatePostDateStruct": {
+      "date": "2025-03-04",
+      "type": "ACTUAL"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "responsibleParty": {
+      "type": "PRINCIPAL_INVESTIGATOR",
+      "investigatorFullName": "Jane Example"
+     },
+     "leadSponsor": {
+      "name": "Example Oncology Group",
+      "class": "OTHER"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Breast Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Progression-free survival (PFS) assessed by the Investigator as defined by RECIST version 1.1",
+       "timeFrame": "Up to 5 years"
+      }
+     ],
+     "secondaryOutcomes": [
+      {
+       "measure": "Change from baseline in EORTC QLQ-C30 scale scores",
+       "description": "Assessed every 12 weeks.",
+       "timeFrame": "Baseline to week 48"
+      },
+      {
+       "measure": "Change from baseline in EORTC QLQ‑BR45 scale scores",
+       "description": "Assessed every 12 weeks.",
+       "timeFrame": "Baseline to week 48"
+      }
+     ]
+    },
+    "contactsLocationsModule": {
+     "centralContacts": [
+      {
+       "name": "Jane Example",
+       "phone": "555-0100",
+       "email": "jane@example.org"
+      }
+     ],
+     "locations": [
+      {
+       "facility": "Example Hospital",
+       "city": "Madrid"
+      }
+     ]
+    }
+   },
+   "resultsSection": {
+    "outcomeMeasuresModule": {}
+   },
+   "hasResults": true
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT00000002",
+     "briefTitle": "Trial two",
+     "officialTitle": "Trial two (official)"
+    },
+    "statusModule": {
+     "overallStatus": "COMPLETED",
+     "lastUpdatePostDateStruct": {
+      "date": "2024-11",
+      "type": "ACTUAL"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "responsibleParty": {
+      "type": "PRINCIPAL_INVESTIGATOR",
+      "investigatorFullName": "Jane Example"
+     },
+     "leadSponsor": {
+      "name": "Example Oncology Group",
+      "class": "OTHER"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Breast Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Invasive disease-free survival",
+       "timeFrame": "Up to 5 years"
+      }
+     ],
+     "secondaryOutcomes": [
+      {
+       "measure": "Health-related quality of life (FACT-B)",
+       "description": "Assessed every 12 weeks.",
+       "timeFrame": "Baseline to week 48"
+      },
+      {
+       "measure": "PRO-CTCAE symptomatic adverse events",
+       "description": "Assessed every 12 weeks.",
+       "timeFrame": "Baseline to week 48"
+      }
+     ]
+    },
+    "contactsLocationsModule": {
+     "centralContacts": [
+      {
+       "name": "Jane Example",
+       "phone": "555-0100",
+       "email": "jane@example.org"
+      }
+     ],
+     "locations": [
+      {
+       "facility": "Example Hospital",
+       "city": "Madrid"
+      }
+     ]
+    }
+   },
+   "resultsSection": {
+    "outcomeMeasuresModule": {}
+   },
+   "hasResults": true
+  }
+ ],
+ "nextPageToken": "tok2",
+ "totalCount": 3
+}

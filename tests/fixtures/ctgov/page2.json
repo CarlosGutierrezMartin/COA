@@ -1,0 +1,75 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT00000003",
+     "briefTitle": "Trial three",
+     "officialTitle": "Trial three (official)"
+    },
+    "statusModule": {
+     "overallStatus": "COMPLETED",
+     "lastUpdatePostDateStruct": {
+      "date": "2026-01-15",
+      "type": "ACTUAL"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "responsibleParty": {
+      "type": "PRINCIPAL_INVESTIGATOR",
+      "investigatorFullName": "Jane Example"
+     },
+     "leadSponsor": {
+      "name": "Example Oncology Group",
+      "class": "OTHER"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Breast Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Overall survival",
+       "timeFrame": "Up to 5 years"
+      }
+     ],
+     "secondaryOutcomes": [
+      {
+       "measure": "Physical function measured by PROMIS Physical Function short form",
+       "description": "Assessed every 12 weeks.",
+       "timeFrame": "Baseline to week 48"
+      }
+     ]
+    },
+    "contactsLocationsModule": {
+     "centralContacts": [
+      {
+       "name": "Jane Example",
+       "phone": "555-0100",
+       "email": "jane@example.org"
+      }
+     ],
+     "locations": [
+      {
+       "facility": "Example Hospital",
+       "city": "Madrid"
+      }
+     ]
+    }
+   },
+   "resultsSection": {
+    "outcomeMeasuresModule": {}
+   },
+   "hasResults": true
+  }
+ ]
+}
