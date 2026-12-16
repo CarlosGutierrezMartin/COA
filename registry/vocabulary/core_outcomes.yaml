@@ -1,0 +1,20 @@
+# Controlled vocabulary: core PRO concepts recommended by FDA for cancer trials.
+source:
+  source_id: fda-core-pros-2024
+  title: "Core Patient-Reported Outcomes in Cancer Clinical Trials (FDA, October 2024)"
+  url: https://www.fda.gov/media/149994/download
+  verified_on: 2026-12-16
+
+# Descriptions are deliberately short labels; the authoritative wording is
+# retrieved from the guidance itself and cited at answer time.
+terms:
+  - id: disease_symptoms
+    label: Disease-related symptoms
+  - id: symptomatic_ae
+    label: Symptomatic adverse events
+  - id: overall_side_effect_impact
+    label: Overall side effect impact summary measure
+  - id: physical_function
+    label: Physical function
+  - id: role_function
+    label: Role function

@@ -1,0 +1,19 @@
+# Controlled vocabulary: COSMIN measurement properties, used to classify
+# psychometric evidence about instruments.
+source:
+  title: "Prinsen CAC et al. COSMIN guideline for systematic reviews of patient-reported outcome measures. Qual Life Res. 2018;27(5):1147-1157"
+  doi: 10.1007/s11136-018-1798-3
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5891568/
+  verified_on: 2026-12-16
+# Interpretability and feasibility are NOT measurement properties per COSMIN;
+# they are recorded separately.
+terms:
+  - {id: content_validity, label: Content validity}
+  - {id: structural_validity, label: Structural validity}
+  - {id: internal_consistency, label: Internal consistency}
+  - {id: cross_cultural_validity, label: Cross-cultural validity / measurement invariance}
+  - {id: reliability, label: Reliability}
+  - {id: measurement_error, label: Measurement error}
+  - {id: criterion_validity, label: Criterion validity}
+  - {id: hypotheses_testing, label: Hypotheses testing for construct validity}
+  - {id: responsiveness, label: Responsiveness}

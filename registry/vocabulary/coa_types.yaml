@@ -1,0 +1,27 @@
+# Controlled vocabulary: types of Clinical Outcome Assessment.
+# Definitions paraphrased from the FDA-NIH BEST Resource glossary.
+source:
+  title: "BEST (Biomarkers, EndpointS, and other Tools) Resource. FDA-NIH Biomarker Working Group"
+  url: https://www.ncbi.nlm.nih.gov/books/NBK338448/
+  verified_on: 2026-12-16
+
+terms:
+  - id: COA
+    label: Clinical outcome assessment
+    definition: "Assessment of how a person feels, functions or survives; reported by a clinician, the patient, a non-clinician observer, or through a performance test."
+  - id: PRO
+    label: Patient-reported outcome
+    parent: COA
+    definition: "Measurement based on a report that comes directly from the patient, without interpretation by a clinician or anyone else."
+  - id: ClinRO
+    label: Clinician-reported outcome
+    parent: COA
+    definition: "Measurement based on a report by a trained health professional after observing the patient, involving clinical judgement."
+  - id: ObsRO
+    label: Observer-reported outcome
+    parent: COA
+    definition: "Measurement based on observations by someone other than the patient or a health professional (e.g. a parent or caregiver), without medical judgement."
+  - id: PerfO
+    label: Performance outcome
+    parent: COA
+    definition: "Measurement based on standardised tasks actively performed by the patient according to instructions."

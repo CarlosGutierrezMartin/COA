@@ -1,0 +1,75 @@
+# Instrument registry (seed). Stores information ABOUT instruments, never items.
+#
+# Mapping instruments to core outcomes is NOT hard-coded here: it is derived
+# from cited evidence in the index (F2) and reviewed by a person.
+# licence.verified=false means nobody has checked the licensor's terms yet;
+# such instruments may be listed but no licence claim may be shown in the UI.
+
+instruments:
+  - id: pro-ctcae
+    name: Patient-Reported Outcomes version of the Common Terminology Criteria for Adverse Events
+    acronym: PRO-CTCAE
+    coa_type: PRO
+    licensor: National Cancer Institute
+    licence:
+      type: free_with_terms
+      commercial_use: "Use in research allowed; may not be sold or incorporated into materials for sale."
+      redistribution_allowed: false
+      terms_url: https://healthcaredelivery.cancer.gov/pro-ctcae/terms_of_use.html
+      verified: true
+      verified_on: 2026-12-16
+    source_ids: [nci-pro-ctcae]
+
+  - id: eortc-qlq-c30
+    name: EORTC Quality of Life Questionnaire Core 30
+    acronym: EORTC QLQ-C30
+    coa_type: PRO
+    licensor: EORTC Quality of Life Group
+    licence:
+      type: permission_required
+      commercial_use: "Fee-bearing user agreement for industry-sponsored or for-profit studies."
+      redistribution_allowed: false
+      terms_url: https://qol.eortc.org/questionnaires/conditions-of-use/
+      verified: true
+      verified_on: 2026-12-16
+    source_ids: []
+
+  - id: fact-b
+    name: Functional Assessment of Cancer Therapy - Breast
+    acronym: FACT-B
+    coa_type: PRO
+    licensor: FACIT.org
+    licence:
+      type: licence_required
+      commercial_use: "Registration and licence required for any use; fees not stated on the terms page."
+      redistribution_allowed: false
+      terms_url: https://www.facit.org/copyright-terms-of-use
+      verified: true
+      verified_on: 2026-12-16
+    source_ids: []
+
+  # --- To verify in F0/F2 (licence not yet checked) ---
+  - id: eortc-qlq-br23
+    acronym: EORTC QLQ-BR23
+    coa_type: PRO
+    licensor: EORTC Quality of Life Group
+    licence: {verified: false}
+  - id: eortc-qlq-br45
+    acronym: EORTC QLQ-BR45
+    coa_type: PRO
+    licensor: EORTC Quality of Life Group
+    licence: {verified: false}
+  - id: eq-5d-5l
+    acronym: EQ-5D-5L
+    coa_type: PRO
+    licensor: EuroQol Research Foundation
+    licence: {verified: false}
+  - id: bpi
+    acronym: BPI
+    name: Brief Pain Inventory
+    coa_type: PRO
+    licence: {verified: false}
+  - id: promis-pf
+    acronym: PROMIS Physical Function
+    coa_type: PRO
+    licence: {verified: false}

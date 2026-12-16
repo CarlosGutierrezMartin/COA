@@ -1,0 +1,164 @@
+# Source registry — every document or dataset that may enter the index.
+#
+# Rule: no source is ingested unless it has an entry here with a verified
+# licence/terms of use. The validator (scripts/validate_registry.py) enforces it.
+#
+# classification (see docs/governance/data-classification.md):
+#   P1_public_redistributable  -> text may be indexed and shown with attribution
+#   P2_public_restricted       -> metadata + link only; text never stored or shown
+#   P3_proprietary_synthetic   -> synthetic "internal" documents, role-restricted
+#
+# verified_on: date a person opened the URL and checked the fields below.
+
+sources:
+  - id: fda-core-pros-2024
+    title: "Core Patient-Reported Outcomes in Cancer Clinical Trials. Guidance for Industry"
+    issuer: FDA (OCE, CDER, CBER)
+    source_type: regulatory_guidance
+    jurisdiction: US
+    status: final
+    publication_date: 2024-10
+    url: https://www.fda.gov/media/149994/download
+    format: pdf
+    phase: F1
+    classification: P1_public_redistributable
+    licence:
+      summary: "US federal government work; FDA states site content is public domain unless noted."
+      terms_url: https://www.fda.gov/website-policies
+      redistribution_allowed: true
+      attribution_required: false
+      verified: true
+    verified_on: 2026-12-16
+    known_limitations:
+      - "Nonbinding recommendations."
+    use_in_project: "Framework of the five core PRO concepts."
+
+  - id: fda-pfdd3-2025
+    title: "Patient-Focused Drug Development: Selecting, Developing, or Modifying Fit-for-Purpose Clinical Outcome Assessments"
+    issuer: FDA
+    source_type: regulatory_guidance
+    jurisdiction: US
+    status: final
+    publication_date: 2025-10
+    url: https://www.fda.gov/media/159500/download
+    format: pdf
+    phase: F1
+    classification: P1_public_redistributable
+    licence:
+      summary: "US federal government work; FDA states site content is public domain unless noted."
+      terms_url: https://www.fda.gov/website-policies
+      redistribution_allowed: true
+      attribution_required: false
+      verified: true
+    verified_on: 2026-12-16
+    known_limitations:
+      - "Third guidance of the PFDD series; cross-references other PFDD guidances."
+    use_in_project: "Fit-for-purpose criteria for COAs."
+
+  - id: fda-vop-breast-2015
+    title: "The Voice of the Patient: Breast Cancer"
+    issuer: FDA (Patient-Focused Drug Development Initiative)
+    source_type: patient_experience_report
+    jurisdiction: US
+    status: final
+    publication_date: 2015-09
+    event_date: 2015-04-02
+    url: https://www.fda.gov/media/93924/download
+    format: pdf
+    phase: F1
+    classification: P1_public_redistributable
+    licence:
+      summary: "US federal government work; FDA states site content is public domain unless noted."
+      terms_url: https://www.fda.gov/website-policies
+      redistribution_allowed: true
+      attribution_required: false
+      verified: true
+    verified_on: 2026-12-16
+    known_limitations:
+      - "Meeting held in 2015; treatment landscape has changed since. Show staleness warning."
+      - "Contains anonymised patient testimony: do not display quotes out of context."
+    use_in_project: "Symptoms and impacts prioritised by patients."
+
+  - id: ema-pro-oncology-appendix2
+    title: "Appendix 2 to the guideline on the evaluation of anticancer medicinal products in man: the use of patient-reported outcome (PRO) measures in oncology studies"
+    issuer: EMA (CHMP)
+    reference: EMA/CHMP/292464/2014
+    source_type: regulatory_guidance
+    jurisdiction: EU
+    status: adopted
+    effective_date: 2016-11-01
+    url: https://www.ema.europa.eu/en/appendix-2-guideline-evaluation-anticancer-medicinal-products-man-use-patient-reported-outcome-pro-measures-oncology-studies-scientific-guideline
+    format: pdf
+    phase: F1
+    classification: P1_public_redistributable
+    licence:
+      summary: "EMA content may be reproduced/distributed, commercially or not, if EMA is acknowledged as source. Third-party content excluded."
+      terms_url: https://www.ema.europa.eu/en/about-us/legal-notice
+      redistribution_allowed: true
+      attribution_required: true
+      verified: true
+    verified_on: 2026-12-16
+    use_in_project: "European regulatory perspective on PROs in oncology."
+
+  - id: ctgov-api-v2
+    title: "ClinicalTrials.gov API v2"
+    issuer: NLM (NIH)
+    source_type: trial_registry
+    jurisdiction: US
+    url: https://clinicaltrials.gov/data-api/api
+    format: json_api
+    phase: F1
+    classification: P1_public_redistributable
+    licence:
+      summary: "Free access. When redistributing: attribute source, show processing date, describe modifications, keep data current, claim no ownership. Some records may contain third-party material."
+      terms_url: https://classic.clinicaltrials.gov/ct2/about-site/terms-conditions
+      redistribution_allowed: true
+      attribution_required: true
+      verified: true
+    verified_on: 2026-12-16
+    known_limitations:
+      - "Terms checked on the classic site; re-check on the modern site before public release."
+      - "Outcome measures are free text: instruments must be resolved to the registry."
+    use_in_project: "Declared outcome measures in breast cancer trials."
+
+  - id: nci-pro-ctcae
+    title: "PRO-CTCAE Measurement System"
+    issuer: National Cancer Institute
+    source_type: item_library
+    jurisdiction: US
+    url: https://healthcaredelivery.cancer.gov/pro-ctcae/overview.html
+    format: html
+    phase: F2
+    classification: P2_public_restricted
+    licence:
+      summary: "Free to use in research, but no distribution of copies to third parties without written agreement, no derivative works, no incorporation into materials for sale."
+      terms_url: https://healthcaredelivery.cancer.gov/pro-ctcae/terms_of_use.html
+      redistribution_allowed: false
+      attribution_required: true
+      verified: true
+    verified_on: 2026-12-16
+    known_limitations:
+      - "Store only CTCAE term names, measured attributes and links. Never item wording."
+    use_in_project: "Symptomatic adverse events (124 items, 78 symptomatic toxicities)."
+
+  - id: fda-coa-compendium
+    title: "Clinical Outcome Assessment Compendium"
+    issuer: FDA (CDER)
+    source_type: reference_table
+    jurisdiction: US
+    content_current_to: 2021-11-30
+    url: https://www.fda.gov/drugs/development-resources/clinical-outcome-assessment-compendium
+    format: unknown
+    phase: F5
+    classification: P1_public_redistributable
+    licence:
+      summary: "FDA site content public domain unless noted. Not an FDA endorsement of any COA."
+      terms_url: https://www.fda.gov/website-policies
+      redistribution_allowed: true
+      attribution_required: false
+      verified: true
+    verified_on: 2026-12-16
+    known_limitations:
+      - "Content current to 2021-11-30. Show staleness warning."
+      - "File format of the download not yet checked."
+    use_in_project: "Prior use of COAs in drug development."
