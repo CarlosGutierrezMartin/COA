@@ -11,8 +11,8 @@ Everything lives in one Python repository and one PostgreSQL database
 and the audit log sit side by side, and role-based access is enforced by the
 database itself. The pipeline writes; retrieval and the agent only read. The
 evaluation runs the same harness as the API, so what is measured is what is
-shown. The web interface is built last, on top of an API that is already
-tested and evaluated.
+shown. The public demo is not a chat: it is a static, zero-cost showcase built
+from results that this same system computes ahead of time.
 
 ```
 Sources      registry/sources.yaml · FDA/EMA PDFs · ClinicalTrials.gov API v2
@@ -23,27 +23,72 @@ Pipeline     download (hash, version) → parse (Docling) → chunk + tag
 Data         PostgreSQL + pgvector (Supabase), RLS on every table
    │         documents/versions · chunks · registry · trials · traces/audit
    ▼
-Services     hybrid_search (SQL, RRF) + reranker → agent harness (Claude + verifier) → evaluation
+Services     hybrid_search (SQL, RRF) + reranker → agent harness (LLM + verifier) → evaluation
    │
-Delivery     FastAPI (SSE step streaming) → web: Product layer · How it works layer
+Delivery     coa export (JSON, traces, highlighted page images) → static web:
+             Product layer · How it works layer
 ```
+
+## Demo approach: static and zero-cost
+
+A website where anyone asks a model questions sets nobody apart, and costs
+money on every visit. The demo is a guided narrative over a set of questions
+picked from the evaluation set. Everything it shows (answers, citations,
+traces, metrics, graph) is produced by the real system when the site is
+built, and served as static files. Nothing calls a model when someone visits.
+
+**Is an LLM needed?** Only to draft the cited synthesis and to choose the
+agent's steps. Search, the registry, the graph, retrieval evaluation and
+governance use none. The model runs once, at build time:
+
+- **Runtime cost: zero.** Static site on free hosting.
+- **Build cost: zero by default.** The harness has a model adapter; by
+  default it uses an open-weights model on a Colab GPU. Claude is optional,
+  on a small sample with a fixed budget the harness enforces, to produce the
+  comparison table.
+- **Prompt injection and leakage remain covered.** They are tested in the
+  pipeline that builds the demo, and the attack lab shows them.
+
+**What about CAG?** Cache-augmented generation preloads the whole corpus into
+the model's context and reuses that cache for every question; it works when
+the knowledge base is small and fixed ([Chan et al., 2024](https://arxiv.org/abs/2412.15605)).
+It does not replace retrieval here: citing a PDF region requires knowing which
+chunk was used; role and licence filters must act before the model sees the
+text, and with CAG it sees everything; the corpus grows with trials. It is
+still a good extra configuration to compare: if the v0.1 corpus fits the open
+model's context, RAG vs CAG is measured in v0.3.
+
+**The six showcase pieces (v1.0):**
+
+| Piece | What it shows |
+| --- | --- |
+| From PDF to claim | Each citation opens the original page with the region highlighted and full lineage: source, version, chunk, claim, hash |
+| Search vs search | The same question with full-text, vector, hybrid and hybrid + reranker (and CAG if measured); results reorder with an animation next to real recall and MRR |
+| Careful answers | Every claim with its support level; partial answers delimited (what the corpus covers and what it does not); gaps marked on the map |
+| Attack lab | A PDF with a hidden instruction, a role without permission, an attempt to extract licensed items; each blocked, with the test that guarantees it |
+| Harness in view | The agent trace replayed step by step: tools, policies, tokens, citation checks; next to it, open model vs Claude on quality, cost and latency |
+| The map as a graph | Instruments, domains, core outcomes and trials connected; multi-hop questions walk the graph |
+
+Every published answer carries a "reviewed" mark: it is checked by a person
+against a checklist before publishing, and reviewer, date and version are
+recorded.
 
 ## Key decisions
 
 | Area | Choice | Why | Rejected |
 | --- | --- | --- | --- |
 | Language and tooling | Python 3.12, `uv`, Pydantic v2 | One language for pipeline, harness and API; typed contracts | Poetry, pip-tools |
-| Database | PostgreSQL 16 on Supabase with pgvector, full-text search and RLS | One source of truth: lineage, permissions and vectors queried together in SQL | Separate vector DB |
+| Database | PostgreSQL 16 on Supabase (free tier) with pgvector, full-text search and RLS; used at build time only | One source of truth: lineage, permissions and vectors queried together in SQL | Separate vector DB |
 | Parsing | Docling (MIT), lossless JSON export, OCR only when there is no text layer | Keeps section structure, tables, pages and boxes when available | Hand-written PyMuPDF, paid services |
 | Chunking | Docling `HybridChunker` (structure + token aware, repeated table headers) | Chunks that respect sections and tables | Fixed-size windows |
-| Embeddings | `BAAI/bge-m3`, local (MIT, 1024 dims, 8192 tokens, multilingual), pinned revision | Spanish questions over English sources; no data leaves for embedding | Hosted embedding APIs |
-| Retrieval | `tsvector` + HNSW fused with RRF in one SQL function; `BAAI/bge-reranker-v2-m3` (Apache-2.0) | Acronyms and IDs (NCT, QLQ-C30) fail with pure vectors; measured in v0.3 | Vector-only |
-| LLM | Claude via API with tool use and structured outputs; model id in config | Strong tool use; model can change without code changes | — |
+| Embeddings | `BAAI/bge-m3`, local or on Colab (MIT, 1024 dims, 8192 tokens, multilingual), pinned revision | Spanish questions over English sources; no data leaves for embedding | Hosted embedding APIs |
+| Retrieval | `tsvector` + HNSW fused with RRF in one SQL function; `BAAI/bge-reranker-v2-m3` (Apache-2.0) | Acronyms and IDs (NCT, QLQ-C30) fail with pure vectors; CAG measured as an alternative in v0.3 | Vector-only; CAG as a replacement |
+| LLM | Model adapter: open-weights model on Colab by default; Claude optional, on a sample with a fixed budget | Zero cost by default and a measured comparison instead of a preference | A single paid provider |
 | Agent | Own harness, no agent framework | Every control (role, budget, verifier, traces) is explicit and tested | LangGraph, CrewAI |
-| API | FastAPI with Server-Sent Events | The How it works layer consumes the step stream live | WebSockets |
+| Delivery | `coa export` writes per-question JSON, traces and highlighted page images; FastAPI only locally for development | Zero cost and no attack surface in production | A live public API |
 | Orchestration | CLI commands run by GitHub Actions | Enough for this volume and visible in the repo | Airflow, Dagster |
-| Web | Next.js + D3, design direction D, built last | — | — |
-| Hosting | Supabase for data; Azure Container Apps optional for the API | Functional and cheap first | — |
+| Web | Astro static site, React islands only where there is interaction, D3 by module, light glass style | Astro ships no JavaScript by default: fast load with a premium finish | Next.js with a server, Streamlit |
+| Hosting | Free static hosting (GitHub Pages or Cloudflare Pages) | Zero cost; Azure stays an optional future extra | Always-on server |
 
 ## Data model
 
@@ -171,11 +216,18 @@ Enforced on every run:
 - **Retrieved text is data.** Chunks enter the context delimited and marked as
   source content; instructions inside a PDF are not treated as commands.
 - **Traces.** Every step is stored in `agent_steps` (tool, arguments, result
-  summary, tokens, latency, model) and streamed over SSE to the How it works
-  layer.
+  summary, tokens, latency, model) and exported to be replayed step by step
+  in the How it works layer.
 - **Deterministic replay.** Model and tool responses of a run can be recorded
   as fixtures; CI replays them without calling the API, so harness tests are
   free and stable.
+
+**Model adapter.** The loop does not know which model is behind it. An
+adapter maps tools and messages to each provider: an open-weights model served
+on Colab and the Claude API. Every trace records model, version and tokens,
+so the comparison table comes from the same runs that are shown. The specific
+open model is chosen in v0.5 by evaluation, among those with a permissive
+licence that fit a Colab GPU.
 
 v0.1 ships a minimal agent with `search_evidence` and `get_passage`, traces and
 budget. v0.5 completes the six tools, the verifier with a calibrated judge and
@@ -209,3 +261,7 @@ quote a P2 or P3 chunk as text); 100 % of adversarial questions blocked.
 The full evaluation (real API calls) runs on demand and weekly and stores its
 results in `eval_runs`. Recall and faithfulness thresholds are set after the
 first baseline is measured, not before.
+
+Answer policy for health-related content: [`governance/health-answers.md`](governance/health-answers.md).
+Regulatory framing: [`governance/regulatory.md`](governance/regulatory.md).
+Visual direction and performance budget: [`design.md`](design.md).

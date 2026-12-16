@@ -8,7 +8,8 @@ evidence.
 
 > Personal portfolio project. Not affiliated with any company. The system maps
 > evidence; it does **not** give clinical advice or recommend instruments or
-> treatments.
+> treatments. Intended purpose: regulatory and methodological information for
+> clinical development teams, not decisions about individual patients.
 
 ## Why
 
@@ -42,9 +43,9 @@ Threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md).
 | v0.1 Cited answers | Ingestion of 3 guidances, hybrid search, minimal agent with traces, `coa ask` |
 | v0.2 Instrument map | Instrument registry, ClinicalTrials.gov ingestion, entity resolution |
 | v0.3 Measured | 80–100 questions, four search configurations, report with confidence intervals |
-| v0.4 Governed | Roles and RLS, threat model tests, audit, retention |
-| v0.5 Full agent and API | Six tools, citation verifier, budgets, replay, FastAPI with SSE |
-| v1.0 Showcase | Web with Product and How it works layers, public demo |
+| v0.4 Governed and careful | Roles and RLS, threat model tests, audit, health answer policy |
+| v0.5 Full agent and export | Six tools, citation verifier, budgets, replay, open model vs Claude, static export |
+| v1.0 Showcase | Static, zero-cost site with Product and How it works layers |
 
 ## Repository layout
 
