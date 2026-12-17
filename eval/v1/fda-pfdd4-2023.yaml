@@ -1,6 +1,7 @@
 - id: p401
   question: "Is FDA's PFDD Guidance 4 on incorporating COAs into endpoints final or draft?"
-  type: factual
+  type: metadata
+  registry_field: status
   relevant:
     - {source: fda-pfdd4-2023, anchor: "Comments and suggestions regarding this draft document should be submitted"}
   gold: "Draft (April 2023), marked 'Draft - Not for Implementation'."

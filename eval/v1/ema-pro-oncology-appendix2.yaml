@@ -1,6 +1,7 @@
 - id: ea01
   question: "When did EMA's appendix on patient-reported outcome measures in oncology studies come into effect?"
-  type: factual
+  type: metadata
+  registry_field: effective_date
   relevant:
     - {source: ema-pro-oncology-appendix2, anchor: "Date for coming into effect"}
   gold: "1 November 2016 (adopted by CHMP on 1 April 2016)."

@@ -166,6 +166,16 @@ paraphrases and Spanish questions over English text. Both ranked lists are
 fused with Reciprocal Rank Fusion inside one SQL function, following the
 Supabase hybrid search pattern (k = 50 by default).
 
+Full-text results are ranked with Okapi BM25 (k1 = 1.2, b = 0.75) computed in
+SQL from the chunk `tsvector`s (migration 0008). Document frequencies and the
+average length are computed per query over the chunks the caller may see, so
+there are no statistics tables to keep in step and RLS still applies.
+Postgres's own `ts_rank_cd` has no inverse document frequency: in this corpus
+words such as *FDA*, *patient* or *PRO* occur in most chunks and drowned the
+informative ones. The switch was decided by a pre-registered experiment
+(`docs/experiments/2026-12-fts-and-fusion.md`); `ts_rank_cd` remains available
+for comparison, and the full-text weight in fusion is a parameter.
+
 ```sql
 -- sketch; the final version lives in db/migrations
 create function hybrid_search(
@@ -259,6 +269,16 @@ answerable question names its relevant passages by a short verbatim anchor
 contains the anchor, so labels survive re-chunking. Anchors are checked against
 the loaded corpus, drafted by Claude from the source text and reviewed by the
 repository author before results are published.
+
+Questions about a document's own date or status (when it was issued, whether
+it is a draft) have type `metadata`. The answer comes from the source registry
+(`registry_field`), which the product shows next to every citation, so these
+questions are not scored as retrieval. They keep their anchor to record where
+the document states it. Changing a question's type is recorded with its reason
+in the commit that changes it.
+
+Retrieval experiments are pre-registered in `docs/experiments/` (variants,
+fixed parameters and decision rule) before they are run.
 
 | What | Metric | How |
 | --- | --- | --- |
