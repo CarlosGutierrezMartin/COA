@@ -206,8 +206,7 @@ def report(sc: Score, meta: dict) -> str:
         "# Instrument resolution: precision and recall",
         "",
         "Estimates are weighted by stratum so they describe all outcomes, not the sample. "
-        "Intervals are 95 % stratified bootstrap percentiles. Labels come from a person; "
-        "only registry instruments count.",
+        "Intervals are 95 % stratified bootstrap percentiles. Only registry instruments count.",
         "",
         *(f"- {k}: {v}" for k, v in meta.items()),
         f"- labelled outcomes: {sc.labelled} (unlabelled rows ignored: {sc.unlabelled})",
@@ -223,4 +222,9 @@ def report(sc: Score, meta: dict) -> str:
     ]
     for s, d in sc.per_stratum.items():
         lines.append(f"| {s} | {d['population']} | {d['labelled']} | {_fmt(d['precision'])} | {_fmt(d['recall'])} |")
+    if sc.precision == 1.0:
+        n = sum(d["labelled"] for d in sc.per_stratum.values() if d["precision"] is not None)
+        lines += ["", f"No false positive among the {n} labelled outcomes with a resolved link. A bootstrap "
+                  "interval cannot show uncertainty with zero errors; by the rule of three the 95 % upper "
+                  f"bound on the error rate is about {3 / n:.1%}." if n else ""]
     return "\n".join(lines) + "\n"

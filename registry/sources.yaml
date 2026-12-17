@@ -171,3 +171,195 @@ sources:
       - "Content current to 2021-11-30. Show staleness warning."
       - "File format of the download not yet checked."
     use_in_project: "Prior use of COAs in drug development."
+
+  # v0.3 corpus growth (issue #23). Each entry checked on 2026-12-17.
+
+  - id: fda-pfdd1-2020
+    title: "Patient-Focused Drug Development: Collecting Comprehensive and Representative Input"
+    issuer: FDA
+    source_type: regulatory_guidance
+    jurisdiction: US
+    status: final
+    publication_date: 2020-06
+    url: https://www.fda.gov/media/139087/download
+    format: pdf
+    phase: F3
+    classification: P1_public_redistributable
+    contains_personal_data: false
+    licence:
+      summary: "US federal government work; FDA states site content is public domain unless noted."
+      terms_url: https://www.fda.gov/website-policies
+      redistribution_allowed: true
+      attribution_required: false
+      verified: true
+    verified_on: 2026-12-17
+    known_limitations:
+      - "First guidance of the PFDD series; sampling and data collection, little on COAs themselves."
+    use_in_project: "Methods for collecting patient experience data."
+
+  - id: fda-pfdd2-2022
+    title: "Patient-Focused Drug Development: Methods to Identify What Is Important to Patients"
+    issuer: FDA
+    source_type: regulatory_guidance
+    jurisdiction: US
+    status: final
+    publication_date: 2022-02
+    url: https://www.fda.gov/media/131230/download
+    format: pdf
+    phase: F3
+    classification: P1_public_redistributable
+    contains_personal_data: false
+    licence:
+      summary: "US federal government work; FDA states site content is public domain unless noted."
+      terms_url: https://www.fda.gov/website-policies
+      redistribution_allowed: true
+      attribution_required: false
+      verified: true
+    verified_on: 2026-12-17
+    known_limitations:
+      - "Second guidance of the PFDD series; qualitative and survey methods."
+    use_in_project: "How to identify what matters to patients before choosing a COA."
+
+  - id: fda-pfdd4-2023
+    title: "Patient-Focused Drug Development: Incorporating Clinical Outcome Assessments Into Endpoints for Regulatory Decision-Making"
+    issuer: FDA
+    source_type: regulatory_guidance
+    jurisdiction: US
+    status: draft
+    publication_date: 2023-04
+    url: https://www.fda.gov/media/166830/download
+    format: pdf
+    phase: F3
+    classification: P1_public_redistributable
+    contains_personal_data: false
+    licence:
+      summary: "US federal government work; FDA states site content is public domain unless noted."
+      terms_url: https://www.fda.gov/website-policies
+      redistribution_allowed: true
+      attribution_required: false
+      verified: true
+    verified_on: 2026-12-17
+    known_limitations:
+      - "Draft guidance, for comment only: answers must say it is a draft."
+    use_in_project: "From a COA to an endpoint: estimands, meaningful change, missing data."
+
+  - id: ema-anticancer-gl-rev6
+    title: "Guideline on the clinical evaluation of anticancer medicinal products"
+    issuer: EMA (CHMP)
+    reference: EMA/CHMP/205/95 Rev.6
+    source_type: regulatory_guidance
+    jurisdiction: EU
+    status: adopted
+    publication_date: 2023-11
+    url: https://www.ema.europa.eu/system/files/documents/scientific-guideline/anticancer-gl-rev-6-adopted-chmp-november-2023_en.pdf
+    format: pdf
+    phase: F3
+    classification: P1_public_redistributable
+    contains_personal_data: false
+    licence:
+      summary: "EMA content may be reproduced/distributed, commercially or not, if EMA is acknowledged as source. Third-party content excluded."
+      terms_url: https://www.ema.europa.eu/en/about-us/legal-notice
+      redistribution_allowed: true
+      attribution_required: true
+      verified: true
+    verified_on: 2026-12-17
+    known_limitations:
+      - "General oncology guideline (43 pages); PROs are a small part, which makes it a useful distractor for retrieval."
+    use_in_project: "European oncology endpoints context; parent guideline of Appendix 2."
+
+  - id: ema-hrql-2005
+    title: "Reflection paper on the regulatory guidance for the use of health-related quality of life (HRQL) measures in the evaluation of medicinal products"
+    issuer: EMA (CHMP)
+    reference: EMEA/CHMP/EWP/139391/2004
+    source_type: regulatory_guidance
+    jurisdiction: EU
+    status: adopted
+    publication_date: 2005-07
+    url: https://www.ema.europa.eu/system/files/documents/scientific-guideline/wc500003637_en.pdf
+    format: pdf
+    phase: F3
+    classification: P1_public_redistributable
+    contains_personal_data: false
+    licence:
+      summary: "EMA content may be reproduced/distributed, commercially or not, if EMA is acknowledged as source. Third-party content excluded."
+      terms_url: https://www.ema.europa.eu/en/about-us/legal-notice
+      redistribution_allowed: true
+      attribution_required: true
+      verified: true
+    verified_on: 2026-12-17
+    known_limitations:
+      - "Adopted 2005, in effect January 2006: show a staleness warning."
+    use_in_project: "Historical EMA position on HRQL claims."
+
+  - id: ema-ped-2025
+    title: "Reflection paper on patient experience data"
+    issuer: EMA (CHMP)
+    reference: EMA/CHMP/PRAC/148869/2025
+    source_type: regulatory_guidance
+    jurisdiction: EU
+    status: draft
+    publication_date: 2025-09
+    url: https://www.ema.europa.eu/en/documents/scientific-guideline/reflection-paper-patient-experience-data_en.pdf
+    format: pdf
+    phase: F3
+    classification: P1_public_redistributable
+    contains_personal_data: false
+    licence:
+      summary: "EMA content may be reproduced/distributed, commercially or not, if EMA is acknowledged as source. Third-party content excluded."
+      terms_url: https://www.ema.europa.eu/en/about-us/legal-notice
+      redistribution_allowed: true
+      attribution_required: true
+      verified: true
+    verified_on: 2026-12-17
+    known_limitations:
+      - "Draft for public consultation (until 31 January 2026): answers must say it is a draft."
+    use_in_project: "Current EMA thinking on patient experience data, including PROs."
+
+  - id: ich-e9r1-2020
+    title: "ICH E9(R1) addendum on estimands and sensitivity analysis in clinical trials to the guideline on statistical principles for clinical trials"
+    issuer: EMA (CHMP)
+    reference: EMA/CHMP/ICH/436221/2017
+    source_type: regulatory_guidance
+    jurisdiction: EU
+    status: adopted
+    publication_date: 2020-01
+    url: https://www.ema.europa.eu/documents/scientific-guideline/ich-e9-r1-addendum-estimands-sensitivity-analysis-clinical-trials-guideline-statistical-principles_en.pdf
+    format: pdf
+    phase: F3
+    classification: P1_public_redistributable
+    contains_personal_data: false
+    licence:
+      summary: "EMA content may be reproduced/distributed, commercially or not, if EMA is acknowledged as source. Third-party content excluded."
+      terms_url: https://www.ema.europa.eu/en/about-us/legal-notice
+      redistribution_allowed: true
+      attribution_required: true
+      verified: true
+    verified_on: 2026-12-17
+    known_limitations:
+      - "ICH guideline in the EMA version (Step 5, in effect 30 July 2020); not specific to PROs."
+    use_in_project: "Estimand framework that PRO endpoints are analysed under."
+
+  - id: sisaqol-imi-2025
+    title: "SISAQOL-IMI consensus-based guidelines to design, analyse, interpret and present patient-reported outcomes in cancer clinical trials"
+    issuer: SISAQOL-IMI consortium (Amdal CD et al.), The Lancet Oncology 26(12):e683-e693
+    reference: "doi:10.1016/S1470-2045(25)00520-0"
+    source_type: consensus_guideline
+    jurisdiction: international
+    status: published
+    publication_date: 2025-12
+    url: https://eprints.whiterose.ac.uk/id/eprint/233264
+    download_url: https://eprints.whiterose.ac.uk/id/eprint/233264/1/THELANCETONCOLOGY-D-25-00580_R1%20%281%29.pdf
+    format: pdf
+    phase: F3
+    classification: P1_public_redistributable
+    contains_personal_data: false
+    licence:
+      summary: "Author accepted manuscript deposited in White Rose Research Online under CC BY 4.0: reuse allowed with attribution."
+      terms_url: https://creativecommons.org/licenses/by/4.0/
+      redistribution_allowed: true
+      attribution_required: true
+      verified: true
+    verified_on: 2026-12-17
+    known_limitations:
+      - "Accepted manuscript, not the typeset journal version: cite the DOI and say so."
+    use_in_project: "International consensus on PRO design and analysis in cancer trials."

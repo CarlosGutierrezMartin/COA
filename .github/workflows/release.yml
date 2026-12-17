@@ -1,0 +1,35 @@
+name: release
+# Creates the tag and GitHub release for every docs/releases/vX.Y.Z.md on main
+# that is finished (no "status: draft" marker) and not released yet. Merging
+# the release notes into main is the approval.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/releases/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag and release finished versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          for f in docs/releases/v*.md; do
+            tag="$(basename "$f" .md)"
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "skip $f: not a version"; continue; }
+            if grep -qi 'status: draft' "$f"; then echo "skip $tag: draft"; continue; fi
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then echo "skip $tag: already tagged"; continue; fi
+            title="$(grep -m1 '^# ' "$f" | sed 's/^# *//')"
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$title" --notes-file "$f"
+            echo "released $tag at $GITHUB_SHA"
+          done
