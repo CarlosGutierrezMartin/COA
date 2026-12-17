@@ -5,6 +5,8 @@ and is idempotent: everything is keyed by the content hash.
 """
 from __future__ import annotations
 
+import json
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -55,18 +57,26 @@ def step_parse(conn, ref: VersionRef, data_dir: Path, max_tokens: int, tokenizer
     """Parse with Docling and chunk; writes chunks.jsonl to the cache."""
     cache = ref.cache_dir(data_dir)
     chunks_path = cache / "chunks.jsonl"
+    meta_path = cache / "parse_meta.json"
     if chunks_path.exists():
-        return read_jsonl(chunks_path)
-    if not ref.raw_path.exists():
-        raise RuntimeError(f"Raw file for {ref.source_id} ({ref.sha256[:12]}) not found; re-run download.")
-    result = parse(ref.raw_path, cache)
-    records = chunk_document(result.document, tokenizer or embedding_tokenizer(max_tokens))
-    write_jsonl(records, chunks_path)
-    with conn.transaction():
-        conn.execute(
-            "update document_versions set page_count = %s, parser = 'docling', parser_version = %s where id = %s",
-            (result.page_count, result.parser_version, ref.version_id),
-        )
+        records = read_jsonl(chunks_path)
+    else:
+        if not ref.raw_path.exists():
+            raise RuntimeError(f"Raw file for {ref.source_id} ({ref.sha256[:12]}) not found; re-run download.")
+        result = parse(ref.raw_path, cache)
+        records = chunk_document(result.document, tokenizer or embedding_tokenizer(max_tokens))
+        write_jsonl(records, chunks_path)
+        meta_path.write_text(json.dumps({"page_count": result.page_count, "parser_version": result.parser_version}))
+    # Recorded on every run, cached or not, so a version registered after the
+    # cache was written still gets its parse metadata.
+    if meta_path.exists():
+        meta = json.loads(meta_path.read_text())
+        with conn.transaction():
+            conn.execute(
+                """update document_versions set page_count = %s, parser = 'docling', parser_version = %s
+                   where id = %s and page_count is distinct from %s""",
+                (meta["page_count"], meta["parser_version"], ref.version_id, meta["page_count"]),
+            )
     return records
 
 
