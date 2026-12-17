@@ -1,5 +1,7 @@
 # Visual direction
 
+Screen sketches and the data each screen needs: [`showcase.md`](showcase.md).
+
 Base: direction D (atlas, light theme, blue palette inspired by the public
 iqvia.com site, no logo, personal-project footer) with a glass language:
 translucent surfaces over a light background with very soft blue gradients,
