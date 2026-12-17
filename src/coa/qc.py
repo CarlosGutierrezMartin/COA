@@ -94,6 +94,27 @@ def check_embeddings(conn) -> Check:
                  "all embedded" if not rows else f"missing or invalid: {rows}", rows=rows)
 
 
+def check_personal_data(conn) -> Check:
+    """No stored chunk holds an email address or sits in an author/affiliation/interest section."""
+    from coa.ingest.clean import PERSONAL_SECTIONS
+
+    rows = _rows(conn, f"""
+        select d.source_id, c.id, c.section_title,
+               c.text ~* '[a-z0-9._%%+-]+@[a-z0-9.-]+\\.[a-z]{{2,}}' as has_email
+        {CURRENT} and (c.text ~* '[a-z0-9._%%+-]+@[a-z0-9.-]+\\.[a-z]{{2,}}'
+                       or c.section_title ~* '(author|affiliation|contributor|interest|acknowledg|disclosure)')
+        order by 1, 2""")
+    bad = [r for r in rows if r[3] or any(PERSONAL_SECTIONS.match(h.strip())
+                                          for h in (r[2] or "").split(" > "))]
+    by_src: dict[str, int] = {}
+    for r in bad:
+        by_src[r[0]] = by_src.get(r[0], 0) + 1
+    detail = ("no email addresses and no author, affiliation or interest sections" if not bad
+              else "; ".join(f"{s}: {n} chunk(s)" for s, n in sorted(by_src.items())))
+    return Check("No personal data: no emails, author lists or declarations of interest in stored text",
+                 not bad, detail, rows=bad[:50])
+
+
 def check_chunk_drop(conn, allow: set[str]) -> Check:
     rows = _rows(conn, """
         select d.source_id, prev.id, cur.id,
@@ -128,6 +149,7 @@ def run_checks(conn: psycopg.Connection, allow_drop: set[str] | None = None) -> 
         check_not_empty(conn),
         check_provenance(conn),
         check_restricted_text(conn),
+        check_personal_data(conn),
         check_duplicates(conn),
         check_embeddings(conn),
         check_chunk_drop(conn, allow_drop or set()),

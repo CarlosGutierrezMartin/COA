@@ -60,3 +60,19 @@ def test_empty_corpus_fails(conn):
 
     checks = run_checks(conn)
     assert not checks[0].passed and "no chunks" in checks[0].detail
+
+
+def test_personal_data_check_blocks_emails_and_author_sections(conn, tmp_path):
+    from coa.qc import check_personal_data
+    from coa.ingest.embed import HashingEmbedder
+    from tests.corpus import load_fixture_corpus
+
+    load_fixture_corpus(conn, tmp_path, HashingEmbedder())
+    conn.commit()
+    assert check_personal_data(conn).passed
+    cid = conn.execute("select id from chunks order by id limit 1").fetchone()[0]
+    conn.execute("update chunks set text = text || ' Contact a.person@example.org' where id = %s", (cid,))
+    cid2 = conn.execute("select id from chunks order by id desc limit 1").fetchone()[0]
+    conn.execute("update chunks set section_title = 'Front matter > Affiliations' where id = %s", (cid2,))
+    chk = check_personal_data(conn)
+    assert not chk.passed and {r[1] for r in chk.rows} == {cid, cid2}
