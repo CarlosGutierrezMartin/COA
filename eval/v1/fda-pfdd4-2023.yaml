@@ -1,0 +1,60 @@
+- id: p401
+  question: "Is FDA's PFDD Guidance 4 on incorporating COAs into endpoints final or draft?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "Comments and suggestions regarding this draft document should be submitted"}
+  gold: "Draft (April 2023), marked 'Draft - Not for Implementation'."
+- id: p402
+  question: "Why does FDA usually prefer continuous or ordinal COA endpoints over dichotomised responder endpoints?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "rather than making the endpoint dichotomous, uses all the information and therefore usually maximizes statistical power"}
+  gold: "Using the full ordinal or continuous score uses all the information and usually maximises power; well-established responder definitions can still be reasonable."
+- id: p403
+  question: "What problem does FDA identify with percent change from baseline as a COA endpoint?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "percent change-from-baseline is asymmetric"}
+  gold: "It is asymmetric: an improvement 5 to 10 is +100% while 10 to 5 is -50%, though the absolute change is the same."
+- id: p404
+  question: "What is a 'most bothersome symptom' endpoint and when is it proposed?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "The \"most bothersome symptom\" approach in which patients identify at baseline"}
+  gold: "A personalised endpoint: each patient picks at baseline their most bothersome symptom, which becomes their outcome; proposed for diseases with variable manifestations."
+- id: p405
+  question: "What are the drawbacks of constructing separate endpoints for each aspect of health?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "By creating a separate endpoint for each relevant aspect of health"}
+  gold: "Clear attribution per aspect, but hard when it is unknown which aspects will improve, and multiplicity/roles of endpoints must be handled."
+- id: p406
+  question: "How can anchor-based methods help define a meaningful score difference on a COA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "Sponsors can consider the use of anchor-based methods for identifying MSD"}
+  gold: "An external anchor with directly interpretable meaningful differences (e.g. PGIS) is related to COA changes to map meaningful differences onto COA scores."
+- id: p407
+  question: "Can a single threshold for meaningful score difference reflect every patient's experience according to FDA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "Any choice of threshold MSD that attempts to distinguish between meaningful and non-meaningful differences will not correspond to some patients' experiences"}
+  gold: "No. Any threshold misclassifies some patients; sponsors should balance both errors and seek FDA input, using a range of thresholds."
+- id: p408
+  question: "When might computerized adaptive testing be preferable to a fixed short form for a COA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "In some cases, CAT administration can bring statistical efficiency and help lower patient burden"}
+  gold: "It can improve efficiency and reliability control with fewer items, but its advantage depends on the concept and severity range of the population."
+- id: p409
+  question: "How can sponsors limit bias from unmasked treatment assignment when measuring COAs in open-label trials?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "sponsors using these designs may consider assessing concepts of interest that require less subjective judgments"}
+  gold: "Assess less subjective concepts (ability to do activities rather than perceived difficulty) and consider PerfOs rated by blinded personnel."
+- id: p410
+  question: "What should be considered about practice effects when choosing a performance or cognitive COA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "Consider available evidence on practice effects when identifying an instrument"}
+  gold: "Review evidence of robustness to practice effects (literature, manual, developer) or run an empirical study; spacing assessments can help."
