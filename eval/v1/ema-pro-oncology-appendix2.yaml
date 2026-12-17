@@ -1,0 +1,80 @@
+- id: ea01
+  question: "When did EMA's appendix on patient-reported outcome measures in oncology studies come into effect?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "Date for coming into effect"}
+  gold: "1 November 2016 (adopted by CHMP on 1 April 2016)."
+- id: ea02
+  question: "Does EMA's oncology PRO appendix recommend a specific instrument or cover instrument validation?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "This appendix does not cover the validation of instruments nor does it make specific recommendations regarding the instrument to select"}
+    - {source: ema-pro-oncology-appendix2, anchor: "It is beyond the scope of this appendix to make specific recommendations regarding valid instrument selection"}
+  gold: "No. It does not cover validation or recommend a specific instrument; it gives general selection principles."
+- id: ea03
+  question: "How does EMA define health-related quality of life in relation to other patient-reported outcomes?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "Health-related quality of life is a specific type of PRO and is a broad concept"}
+    - {source: ema-pro-oncology-appendix2, anchor: "HRQL is considered to represent a specific type/subset of PROs, distinguished by its multi-dimensionality"}
+  gold: "A specific, multidimensional type of PRO: the patient's subjective perception of the impact of disease and treatment on daily life, physical, psychological and social functioning and well-being."
+- id: ea04
+  question: "How long should baseline and follow-up PRO questionnaires take to complete in oncology trials according to EMA?"
+  type: numeric
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "limiting estimated completion time of baseline PRO assessments to 20 minutes"}
+  gold: "PRO experts cited by EMA suggest about 20 minutes at baseline and 10-15 minutes for later assessments."
+- id: ea05
+  question: "What does EMA say about time to symptom deterioration as an endpoint compared with progression-free survival?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "Time to symptom deterioration places an emphasis on the patient's perspective, which is complementary to PFS"}
+  gold: "It emphasises the patient's perspective and is complementary to PFS, but being disease-specific it does not estimate longitudinal HRQL."
+- id: ea06
+  question: "Which factors should determine how often PRO assessments are scheduled in oncology trials according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "The overall frequency of assessment depends on"}
+  gold: "Natural history of the disease, hypothesis, analysis method, nature and dosing of the treatment, the instrument's recall period and acceptable completion burden."
+- id: ea07
+  question: "Should PRO data collection continue after disease progression according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "continued assessment postprogression and during next-line therapy may also be informative"}
+  gold: "It may be informative: next-line PRO data help contextualise results on study treatment; stopping at progression can cause informative missing data."
+- id: ea08
+  question: "What practical measures does EMA list to prevent avoidable missing PRO data?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "Appoint a PRO trained and qualified person responsible for PRO data collection in each study site"}
+  gold: "Baseline PRO completion in the eligibility checklist where feasible, a trained PRO person per site, staff training, and patient education that does not influence answers."
+- id: ea09
+  question: "When does EMA consider proxy or carer reporting of PROs acceptable?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "in general proxy reporting should be avoided"}
+  gold: "Generally avoided; acceptable when the patient cannot contribute (very young children, cognitive impairment, severe ill health)."
+- id: ea10
+  question: "What are the trade-offs between disease-specific and generic PRO instruments according to EMA?"
+  type: comparative
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "Disease specific measures may be more relevant to patients"}
+  gold: "Disease-specific measures are more relevant but may miss unexpected toxicities; generic ones allow comparisons but may be less sensitive. A combination may be chosen."
+- id: ea11
+  question: "What considerations does EMA raise for PRO measurement in elderly cancer patients?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "Elderly patients present particular characteristics"}
+  gold: "Relevant instruments; burden-reducing collection such as IVRS, grip pens or interviewer administration; HRQL is affected by comorbidity, polypharmacy, function, mental status and social support."
+- id: ea12
+  question: "How should PRO data from open-label oncology trials be supported according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "In these circumstances, PRO data should also be supported by objective measures"}
+  gold: "By objective measures and extensive advance planning, with the protocol justifying timing and why the instrument is unbiased regarding the drugs' toxicity profiles."
+- id: ea13
+  question: "What are PRO alerts and how should trials handle them according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-pro-oncology-appendix2, anchor: "PRO collection may give rise to PRO Alerts"}
+  gold: "Medically concerning levels of distress or symptoms needing a response; an a priori management plan can be in the protocol and communicated to staff."
