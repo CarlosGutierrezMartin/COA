@@ -1,0 +1,48 @@
+- id: ic01
+  question: "What is an estimand according to ICH E9(R1)?"
+  type: factual
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "An estimand is a precise description of the treatment effect reflecting the clinical question"}
+  gold: "A precise description of the treatment effect reflecting the clinical question posed by a trial objective, summarised at population level."
+- id: ic02
+  question: "What are intercurrent events in clinical trials?"
+  type: factual
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "Intercurrent events are events occurring after treatment initiation that affect either the interpretation or the existence of the measurements"}
+  gold: "Events after treatment initiation that affect the interpretation or existence of measurements for the clinical question (e.g. treatment discontinuation, rescue medication, death)."
+- id: ic03
+  question: "Is study withdrawal an intercurrent event under ICH E9(R1)?"
+  type: factual
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "neither study withdrawal nor other reasons for missing data"}
+  gold: "No. Withdrawal and other reasons for missing data are not in themselves intercurrent events, though a patient may have had one before withdrawing."
+- id: ic04
+  question: "How does the treatment policy strategy handle intercurrent events?"
+  type: factual
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "the value for the variable of interest is used regardless of whether or not the intercurrent event occurs"}
+  gold: "The event is considered irrelevant: values are used whether or not it occurs."
+- id: ic05
+  question: "How can treatment discontinuation due to toxicity be handled with a composite variable strategy?"
+  type: factual
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "a patient who discontinues treatment because of toxicity may be considered not to have been successfully treated"}
+  gold: "The event is incorporated into the variable: discontinuation for toxicity counts as treatment failure."
+- id: ic06
+  question: "What is the 'while on treatment' strategy for intercurrent events, for example when death occurs?"
+  type: factual
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "response to treatment prior to the occurrence of the intercurrent event is of interest"}
+  gold: "Only the response before the event matters (e.g. 'while alive' when death is the event)."
+- id: ic07
+  question: "Why should sensitivity analyses be planned for the main estimators of an estimand?"
+  type: factual
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "This robustness is evaluated through a sensitivity analysis"}
+  gold: "To check that inferences are robust to data limitations and to deviations from the main estimator's assumptions, for estimands important to decisions and labelling."
+- id: ic08
+  question: "How does ICH E9(R1) define missing data?"
+  type: factual
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "Data that would be meaningful for the analysis of a given estimand but were not collected"}
+  gold: "Data meaningful for the estimand that were not collected, distinct from data that do not exist or are not meaningful because of an intercurrent event."

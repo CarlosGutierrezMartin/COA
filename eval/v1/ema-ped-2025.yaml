@@ -45,4 +45,4 @@
   type: factual
   relevant:
     - {source: ema-ped-2025, anchor: "18 September 2025"}
-  gold: "18 September 2025 (EMA/CHMP/PRAC/148869/2025); public consultation ran to 31 January 2026."
+  gold: "18 September 2025 (EMA/CHMP/PRAC/148869/2025)."
