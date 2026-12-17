@@ -1,0 +1,36 @@
+- id: p101
+  question: "What kinds of patient experience information can patients provide according to FDA's PFDD Guidance 1?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd1-2020, anchor: "The signs and symptoms patients experience and how these signs and symptoms affect their day-to-day functioning"}
+  gold: "Signs and symptoms and their effect on daily function and QoL, disease course over time, experience and burden of treatments, and views on outcomes."
+- id: p102
+  question: "Where does the legal definition of patient experience data used by FDA come from?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd1-2020, anchor: "Title III, Section 3001 of the 21st Century Cures"}
+  gold: "Title III, Section 3001 of the 21st Century Cures Act, as amended by section 605 of FDARA 2017."
+- id: p103
+  question: "What types of missing data threaten representativeness in patient experience studies according to FDA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd1-2020, anchor: "may decline to participate in the study (unit nonresponse), stop participating during the study (dropout)"}
+  gold: "Unit nonresponse, dropout and item non-response; investigators should anticipate them given design and logistics."
+- id: p104
+  question: "Where should the selection of people to collect patient input from start, according to FDA's PFDD Guidance 1?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd1-2020, anchor: "the selection process starts by considering the research question"}
+  gold: "From the research question: the specific objectives (burdensome symptoms, impact of therapies, risk tolerance, disease course)."
+- id: p105
+  question: "What ethical and regulatory frameworks does FDA say apply to research collecting patient experience data?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd1-2020, anchor: "FDA recommends that researchers work with their IRBs and Health Insurance Portability and Accountability Act Privacy Boards"}
+  gold: "Work with IRBs and HIPAA Privacy Boards on applicable laws (e.g. 45 CFR part 46) and follow good clinical practice including ICH guidelines."
+- id: p106
+  question: "How does FDA's PFDD glossary distinguish a biomarker from a clinical outcome assessment?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd1-2020, anchor: "A biomarker is not an assessment of how an individual feels, functions, or survives"}
+  gold: "A biomarker is a measured indicator of biological processes or responses and is not an assessment of how a patient feels, functions or survives."

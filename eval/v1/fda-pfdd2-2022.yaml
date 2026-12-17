@@ -1,0 +1,42 @@
+- id: p201
+  question: "What are the main differences between qualitative, quantitative and mixed methods for eliciting patient input according to FDA?"
+  type: comparative
+  relevant:
+    - {source: fda-pfdd2-2022, anchor: "Quantitative research methods, such as surveys, are characterized by the collection of quantifiable data"}
+  gold: "Qualitative methods capture experiences in patients' own words; quantitative methods collect numerical data analysed statistically; mixed methods combine both."
+- id: p202
+  question: "What is a double-barreled question and why should it be avoided in patient surveys?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd2-2022, anchor: "The question above is asking about two different concepts in a single question"}
+  gold: "A question asking two concepts at once (e.g. embarrassed and self-conscious); it makes it unclear which one respondents answered."
+- id: p203
+  question: "Why might researchers use a mixed methods design when studying what matters to patients?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd2-2022, anchor: "Reasons to use a mixed methods research design may include"}
+  gold: "Triangulation, complementarity, and using one method's results to inform another's design."
+- id: p204
+  question: "What quality control steps does FDA suggest for coding qualitative interview data?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd2-2022, anchor: "To improve quality control of data, consider the following"}
+  gold: "Read and reread transcripts, apply codes consistently with QA checks, use multiple coders and examine inter-coder agreement."
+- id: p205
+  question: "Who should conduct screening or exit interviews in clinical trials, according to FDA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd2-2022, anchor: "FDA generally recommends a trained, neutral third-party interviewer to conduct the interviews"}
+  gold: "A trained, neutral third-party interviewer, before or after the main study portion."
+- id: p206
+  question: "How can social media be used to collect patient experience data according to FDA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd2-2022, anchor: "Social media may be an approach to collect qualitative and/or quantitative data"}
+  gold: "By passive observation of discussions (retrospective or prospective) or by administering surveys in social media settings."
+- id: p207
+  question: "What is a focus group and how does it differ from one-on-one interviews?"
+  type: comparative
+  relevant:
+    - {source: fda-pfdd2-2022, anchor: "Focus groups involve a conversation with a group of participants led by a moderator"}
+  gold: "A moderated group conversation exploring individual and group-level views, eliciting a range of experiences, unlike individual interviews."

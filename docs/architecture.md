@@ -250,10 +250,15 @@ trajectory evaluation.
 
 ## Evaluation
 
-The question set starts with the 30 questions in `eval/questions_v0.yaml` and
-grows to 80–100, keeping the mix of factual, comparative, numeric, multi-hop,
-unanswerable and adversarial questions. Each question lists the chunks that
-should be retrieved, labelled by hand.
+The question set started with the 30 questions in `eval/questions_v0.yaml`
+(source-level labels). From v0.3 it lives in `eval/v1/`, one file per source
+plus cross-source and unanswerable sets, keeping the mix of factual,
+comparative, numeric, multi-hop, unanswerable and adversarial questions. Each
+answerable question names its relevant passages by a short verbatim anchor
+(`{source, anchor}`); a retrieved chunk is relevant when its normalised text
+contains the anchor, so labels survive re-chunking. Anchors are checked against
+the loaded corpus, drafted by Claude from the source text and reviewed by the
+repository author before results are published.
 
 | What | Metric | How |
 | --- | --- | --- |

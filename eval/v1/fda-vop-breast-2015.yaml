@@ -1,0 +1,36 @@
+- id: vb01
+  question: "Which symptoms did participants at FDA's 2015 breast cancer patient meeting say had the greatest impact on daily life?"
+  type: factual
+  relevant:
+    - {source: fda-vop-breast-2015, anchor: "Fatigue and weakness, pain, and depression or anxiety were among the most commonly mentioned symptoms"}
+  gold: "Fatigue and weakness, pain, and depression or anxiety; also cognitive impacts, neuropathy, lymphedema and gastrointestinal issues."
+- id: vb02
+  question: "What was the most frequently discussed impact of breast cancer at FDA's 2015 patient meeting?"
+  type: factual
+  relevant:
+    - {source: fda-vop-breast-2015, anchor: "The most frequently discussed impact of breast cancer by participants was fatigue or weakness"}
+  gold: "Fatigue or weakness, often constant and pervasive."
+- id: vb03
+  question: "How did breast cancer patients at the 2015 FDA meeting describe their pain?"
+  type: factual
+  relevant:
+    - {source: fda-vop-breast-2015, anchor: "Pain with breast cancer was primarily identified as a lingering effect of treatment"}
+  gold: "Mainly a lingering treatment effect, from minor to debilitating, in many forms: headaches, joint, muscle, bone, breast, back and surgical pain."
+- id: vb04
+  question: "What caused anxiety for breast cancer patients according to the 2015 FDA meeting report?"
+  type: factual
+  relevant:
+    - {source: fda-vop-breast-2015, anchor: "anxiety was the result of the unknown"}
+  gold: "The unknown: how treatment would affect their lives, when side effects would start and how severe they would be."
+- id: vb05
+  question: "What did metastatic breast cancer patients want from an ideal treatment according to FDA's 2015 report?"
+  type: factual
+  relevant:
+    - {source: fda-vop-breast-2015, anchor: "she hoped for treatments that would prevent spread of metastatic cancer"}
+  gold: "Treatments that stop the cancer spreading, which they distinguished from shrinking tumours."
+- id: vb06
+  question: "Why did some breast cancer patients stop or switch drug therapies according to FDA's 2015 report?"
+  type: factual
+  relevant:
+    - {source: fda-vop-breast-2015, anchor: "side effects were intolerable and required changing the medication"}
+  gold: "Intolerable side effects (hot flashes, depression, abdominal pain, severe pain) or loss of effect led to stopping or switching."

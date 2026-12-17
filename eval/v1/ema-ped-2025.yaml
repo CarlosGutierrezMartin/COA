@@ -1,0 +1,48 @@
+- id: ep01
+  question: "How does EMA's draft reflection paper define patient experience data?"
+  type: factual
+  relevant:
+    - {source: ema-ped-2025, anchor: "PED are considered to be data that directly reflect the experience of a patient or carer"}
+  gold: "Data directly reflecting a patient's or carer's experience, without input or interpretation by a professional, third party or AI-based device."
+- id: ep02
+  question: "What is the purpose of EMA's 2025 reflection paper on patient experience data?"
+  type: factual
+  relevant:
+    - {source: ema-ped-2025, anchor: "The purpose of this reflection paper is to encourage systematic consideration of PED"}
+  gold: "To encourage systematic consideration of PED in development and submissions, and describe principles, types and sources across the lifecycle."
+- id: ep03
+  question: "What can patient preference studies contribute to medicine development according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-ped-2025, anchor: "PPS can, among other things, help with characterising medical need, selecting endpoints and estimating meaningful effect size"}
+  gold: "They can help characterise medical need, select endpoints, estimate meaningful effect sizes and identify subgroups; they complement pivotal trial evidence but are not yet established."
+- id: ep04
+  question: "Is there a consensus definition of a 'validated' PRO instrument according to EMA's 2025 draft paper?"
+  type: factual
+  relevant:
+    - {source: ema-ped-2025, anchor: "an unequivocal definition of a 'validated' PRO instrument remains challenging"}
+  gold: "No. Validation should ideally precede pivotal trials, but there is no consensus on methods and evidence standards."
+- id: ep05
+  question: "Which factors affect participant burden when collecting patient experience data, according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-ped-2025, anchor: "These factors include the frequency and timing of assessment, study duration"}
+  gold: "Frequency and timing, study duration, instrument length/format and mode of administration; excessive burden leads to missing data."
+- id: ep06
+  question: "What transparency does EMA propose when patient experience data are not accepted in the product information?"
+  type: factual
+  relevant:
+    - {source: ema-ped-2025, anchor: "any specific shortcomings of those data that prevent the inclusion of PED in product information should be adequately explained in the public assessment reports"}
+  gold: "Shortcomings preventing inclusion should be explained in the public assessment reports."
+- id: ep07
+  question: "How can patient experience data from routine care support safety monitoring, according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-ped-2025, anchor: "PROs have provided useful information for safety signals"}
+  gold: "PROs inform safety signals (each patient-reported AE is a PRO) and preference studies show acceptance and trade-offs in routine care."
+- id: ep08
+  question: "When was EMA's draft reflection paper on patient experience data dated?"
+  type: factual
+  relevant:
+    - {source: ema-ped-2025, anchor: "18 September 2025"}
+  gold: "18 September 2025 (EMA/CHMP/PRAC/148869/2025)."

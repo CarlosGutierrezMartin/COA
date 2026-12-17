@@ -1,0 +1,69 @@
+# Questions on fda-core-pros-2024. Anchors are verbatim text from the chunk(s)
+# that answer the question; a retrieved chunk is relevant when its normalised
+# text contains one of the anchors.
+- id: cp01
+  question: "Which five core patient-reported outcomes does FDA recommend collecting and analysing separately in cancer trials?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "Overall side effect impact summary measure\n- Physical function\n- Role function"}
+  gold: "Disease-related symptoms, symptomatic adverse events, an overall side effect impact summary measure, physical function and role function."
+- id: cp02
+  question: "When was the FDA guidance on core patient-reported outcomes in cancer trials issued?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "October 2024 Clinical/Medical"}
+  gold: "October 2024."
+- id: cp03
+  question: "Does the FDA core PRO guidance apply to supportive care drugs that only improve symptoms?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "would be more applicable to supportive care drugs and is outside the scope of this guidance"}
+  gold: "No. Showing a meaningful improvement in symptoms or functional impacts alone, without anti-cancer activity, is outside its scope and more applicable to supportive care drugs."
+- id: cp04
+  question: "Which item library does FDA give as an acceptable example for assessing symptomatic adverse events?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "to be an example of one acceptable item library for assessment of symptomatic adverse events"}
+  gold: "PRO-CTCAE (the NCI Patient-Reported Outcomes version of the Common Terminology Criteria for Adverse Events)."
+- id: cp05
+  question: "Should patient-reported symptomatic adverse event data replace clinician-reported safety data?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "are intended to complement, not replace, safety data"}
+  gold: "No. FDA says they are intended to complement, not replace, safety data."
+- id: cp06
+  question: "Which existing single items does FDA cite as examples of a global side effect impact measure?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "Examples of existing single item global side effect impact items include the GP5 item"}
+  gold: "The GP5 item from the FACIT item library and the Q168 question from the EORTC item library."
+- id: cp07
+  question: "Which physical function measures does FDA mention as options in cancer trials?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "One option to consider is the Patient-Reported Outcomes Measurement Information System (PROMIS)"}
+  gold: "The PROMIS physical function item bank and the EORTC QLQ-C30 physical function scale."
+- id: cp08
+  question: "How should the frequency of PRO assessments change over the course of treatment according to FDA?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "Assessment frequency should be higher within the first few treatment cycles"}
+  gold: "A baseline before treatment; more frequent assessment in the first cycles, possibly less frequent later; account for the administration schedule; frequencies may differ by core concept."
+- id: cp09
+  question: "Why might oral daily therapies need fewer PRO assessments than intravenous chemotherapy?"
+  type: multi_hop
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "given the lack of cyclic variability surrounding administration schedules seen with IV chemotherapies"}
+  gold: "IV cytotoxic chemotherapy often peaks in symptomatic AEs early in each cycle, while continuous oral dosing lacks that cyclic variability, so assessments could be less frequent when both arms are oral daily."
+- id: cp10
+  question: "Can a lack of statistical superiority on a PRO support a labeling claim of no meaningful difference?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "Lack of statistical superiority is not suitable evidence for claims"}
+  gold: "No. Non-inferiority or equivalence claims need evidence that the measure is sensitive enough and a trial designed for it, with a justified margin."
+- id: cp11
+  question: "What should sponsors do to mitigate missing PRO data in cancer trials?"
+  type: factual
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "Procedures should be prospectively established for mitigating missing data"}
+  gold: "Prospective procedures in the protocol (training, completion monitoring, collection at early withdrawal), lower burden such as electronic capture, and documented reasons for missing data."
