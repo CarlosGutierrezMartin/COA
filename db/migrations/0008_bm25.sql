@@ -9,6 +9,9 @@
 --   query over the *eligible* chunks (current versions, caller's filters,
 --   RLS), so there are no statistics tables to refresh and nothing a caller
 --   may not see influences the ranking.
+-- * The small per-query CTEs are MATERIALIZED: inlined, the planner
+--   re-evaluated the document-frequency subqueries once per candidate row
+--   (5.7 s instead of 0.1 s on 757 chunks).
 -- * k1 = 1.2 and b = 0.75 (textbook defaults, not tuned on the question set).
 -- * fts_ranking = 'ts_rank_cd' keeps the previous ranking for comparison.
 -- * fts_weight scales the full-text term in Reciprocal Rank Fusion
@@ -72,14 +75,14 @@ fts_cd as (
     where mode in ('hybrid', 'fts') and fts_ranking = 'ts_rank_cd' and e.fts @@ q.tsq
 ),
 -- BM25 ranking
-qlex as (
+qlex as materialized (
     select distinct l.lexeme
     from unnest(to_tsvector('english', query_text)) l
     where mode in ('hybrid', 'fts') and fts_ranking = 'bm25'
 ),
-qbm as (select string_agg(quote_literal(lexeme), ' | ')::tsquery as tsq from qlex),
-corpus as (select count(*)::float as n, greatest(avg(fts_length), 1)::float as avgdl from eligible),
-df as (
+qbm as materialized (select string_agg(quote_literal(lexeme), ' | ')::tsquery as tsq from qlex),
+corpus as materialized (select count(*)::float as n, greatest(avg(fts_length), 1)::float as avgdl from eligible),
+df as materialized (
     select ql.lexeme,
            (select count(*) from eligible e where e.fts @@ quote_literal(ql.lexeme)::tsquery)::float as ndoc
     from qlex ql
