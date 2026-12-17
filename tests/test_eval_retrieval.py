@@ -54,7 +54,7 @@ def test_report_end_to_end_on_fixture(conn, tmp_path):
 # --- v0.3 chunk-level questions -------------------------------------------------
 
 V1 = ROOT / "eval" / "v1"
-TYPES = {"factual", "comparative", "numeric", "multi_hop", "unanswerable", "adversarial"}
+TYPES = {"factual", "comparative", "numeric", "multi_hop", "metadata", "unanswerable", "adversarial"}
 
 
 def test_anchor_matching_ignores_case_and_whitespace():
@@ -70,7 +70,8 @@ def test_anchor_matching_ignores_case_and_whitespace():
 
 
 def test_v1_question_set_is_well_formed():
-    sources = {s["id"] for s in yaml.safe_load((ROOT / "registry" / "sources.yaml").read_text())["sources"]}
+    registry = {s["id"]: s for s in yaml.safe_load((ROOT / "registry" / "sources.yaml").read_text())["sources"]}
+    sources = set(registry)
     qs = load_v1(V1)
     assert 80 <= len(qs) <= 150
     for q in qs:
@@ -80,6 +81,11 @@ def test_v1_question_set_is_well_formed():
             assert not q["relevant"], q["id"]
             continue
         assert q["relevant"], q["id"]
+        if q["type"] == "metadata":
+            # answered from the registry; the anchor only records where the
+            # document itself states it
+            (src,) = q["expected_sources"]
+            assert registry[src].get(q["registry_field"]), q["id"]
         for r in q["relevant"]:
             assert r["source"] in sources, (q["id"], r["source"])
             assert len(normalise(r["anchor"])) >= 12, q["id"]
@@ -94,10 +100,12 @@ def test_v1_selection_skips_unanswerable_and_missing_sources(tmp_path):
         "- {id: a1, question: 'q?', type: factual, relevant: [{source: s1, anchor: 'some anchor text'}]}\n"
         "- {id: a2, question: 'q?', type: factual, relevant: [{source: s2, anchor: 'some anchor text'}]}\n"
         "- {id: a3, question: 'q?', type: unanswerable, relevant: []}\n"
+        "- {id: a4, question: 'q?', type: metadata, registry_field: status, relevant: [{source: s1, anchor: 'some anchor text'}]}\n"
     )
     chosen, skipped = select_questions(tmp_path, {"s1"})
     assert [q["id"] for q in chosen] == ["a1"]
-    assert {s[0] for s in skipped} == {"a2", "a3"}
+    assert {s[0] for s in skipped} == {"a2", "a3", "a4"}
+    assert "registry (status)" in dict(skipped)["a4"]
 
 
 def test_chunk_level_report_on_fixture(conn, tmp_path):

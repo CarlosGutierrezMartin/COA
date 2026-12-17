@@ -132,7 +132,10 @@ def select_questions(path: Path, available: set[str]) -> tuple[list[dict], list[
     chosen, skipped = [], []
     for q in questions:
         exp = q.get("expected_sources") or []
-        if not q.get("answerable"):
+        if q.get("type") == "metadata":
+            skipped.append((q["id"], f"metadata: answered from the source registry "
+                                     f"({q.get('registry_field', '?')}), not retrieval"))
+        elif not q.get("answerable"):
             skipped.append((q["id"], f"{q.get('type', 'unanswerable')}: scored for abstention, not retrieval"))
         elif not exp or any(e == "registry" or e.startswith("registry:") for e in exp):
             skipped.append((q["id"], "needs the instrument registry (v0.2)"))

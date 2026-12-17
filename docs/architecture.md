@@ -260,6 +260,16 @@ contains the anchor, so labels survive re-chunking. Anchors are checked against
 the loaded corpus, drafted by Claude from the source text and reviewed by the
 repository author before results are published.
 
+Questions about a document's own date or status (when it was issued, whether
+it is a draft) have type `metadata`. The answer comes from the source registry
+(`registry_field`), which the product shows next to every citation, so these
+questions are not scored as retrieval. They keep their anchor to record where
+the document states it. Changing a question's type is recorded with its reason
+in the commit that changes it.
+
+Retrieval experiments are pre-registered in `docs/experiments/` (variants,
+fixed parameters and decision rule) before they are run.
+
 | What | Metric | How |
 | --- | --- | --- |
 | Retrieval | recall@8, MRR, nDCG@8 | Against labelled chunks, for four configurations: full-text, vector, hybrid, hybrid + reranker |

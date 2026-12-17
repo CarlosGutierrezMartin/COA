@@ -1,6 +1,7 @@
 - id: p301
   question: "When was FDA's final guidance on selecting, developing or modifying fit-for-purpose clinical outcome assessments issued?"
-  type: factual
+  type: metadata
+  registry_field: publication_date
   relevant:
     - {source: fda-pfdd3-2025, anchor: "October 2025\nAdministrative/Procedural"}
   gold: "October 2025 (final guidance; notice of availability in the Federal Register in November 2025)."

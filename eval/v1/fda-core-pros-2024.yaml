@@ -9,7 +9,8 @@
   gold: "Disease-related symptoms, symptomatic adverse events, an overall side effect impact summary measure, physical function and role function."
 - id: cp02
   question: "When was the FDA guidance on core patient-reported outcomes in cancer trials issued?"
-  type: factual
+  type: metadata
+  registry_field: publication_date
   relevant:
     - {source: fda-core-pros-2024, anchor: "October 2024 Clinical/Medical"}
   gold: "October 2024."
