@@ -1,0 +1,73 @@
+- id: p301
+  question: "When was FDA's final guidance on selecting, developing or modifying fit-for-purpose clinical outcome assessments issued?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "October 2025\nAdministrative/Procedural"}
+  gold: "October 2025 (final guidance; notice of availability in the Federal Register in November 2025)."
+- id: p302
+  question: "Which four types of clinical outcome assessment does FDA's PFDD Guidance 3 cover?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "including patientreported outcome (PRO), observer-reported outcome (ObsRO), clinician-reported outcome (ClinRO), and performance-based outcome (PerfO) measures"}
+  gold: "Patient-reported (PRO), observer-reported (ObsRO), clinician-reported (ClinRO) and performance (PerfO) outcome measures."
+- id: p303
+  question: "What eight components should a sponsor's rationale cover to show that a clinical outcome assessment is fit-for-purpose?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "The COA selected captures all the important parts of the concept of interest."}
+    - {source: fda-pfdd3-2025, anchor: "This section describes eight components (see Table 2)"}
+  gold: "A) why the COA type; B) captures all important parts of the concept; C) administered appropriately; D) respondents understand as intended; E) appropriate scoring; F) scores not overly influenced by other processes; G) nor by measurement error; H) scores correspond to the meaningful aspect of health."
+- id: p304
+  question: "When is a patient-reported outcome the best type of COA according to FDA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "A PRO is likely to be the best COA type to assess a concept of interest when"}
+  gold: "When the patient can reliably self-report and the concept is a feeling known only to the patient, day-to-day functioning, or impact on daily life."
+- id: p305
+  question: "Can an observer report a child's pain on the child's behalf in a trial, according to FDA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "Concepts that are only known by the patient (e.g., symptoms) should be measured by a PRO"}
+  gold: "No as a proxy report: symptoms known only to the patient should be self-reported; if the patient cannot self-report, use an ObsRO of observable signs or behaviours. FDA strongly discourages proxy reports."
+- id: p306
+  question: "Which modifications to an existing COA are likely or unlikely to change its scores, according to FDA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "Some modifications are unlikely to alter the scores or their interpretation"}
+  gold: "Moving from several items per paper page to one item per tablet screen is unlikely to; changing the recall period (e.g. 1 to 7 days) is likely to. Extensive changes can create a new measure; check copyright."
+- id: p307
+  question: "What should a COA scoring algorithm say about missing item responses?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "The scoring algorithm should explicitly state the conditions under which a score can still be computed"}
+  gold: "The conditions to compute a score with missing items (e.g. minimum responses), justified for instance by simulation; the scoring manual should be given to FDA."
+- id: p308
+  question: "Should one version of a COA be used across all ages in a paediatric trial?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "we recommend using one version of a COA for all pediatric patients in a study"}
+  gold: "Yes, if the concept can be reliably measured across the age range of the trial population."
+- id: p309
+  question: "What does FDA recommend about accessibility and universal design of COAs?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "may benefit from accessibility features and universal design"}
+  gold: "Consider accessibility features and universal design; usability testing in some situations; resources such as WCAG and Section 508; assistive technology such as screen readers."
+- id: p310
+  question: "What support does FDA expect when someone other than the respondent administers a COA, such as a performance test?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "Support for this component could include a user manual that is clear and detailed"}
+  gold: "A clear user manual, evidence of standardised training at all sites, and periodic observation of personnel during the trial."
+- id: p311
+  question: "What is the relationship between a meaningful aspect of health and the concept of interest measured by a COA?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "The MAH and COI may be identical or very similar"}
+  gold: "They may be identical, or the concept of interest may capture only part of a broad MAH (e.g. 6-minute walk for lower-limb function)."
+- id: p312
+  question: "What recommendations does FDA give for developing and using clinician-reported outcome measures?"
+  type: factual
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "When developing a new ClinRO, conduct cognitive interviews with clinicians"}
+  gold: "Cognitive interviews with clinicians for new ClinROs, a user manual for standardised administration, and training and certification of raters."
