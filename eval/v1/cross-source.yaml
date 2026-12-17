@@ -1,0 +1,75 @@
+# Questions whose full answer needs more than one source.
+- id: xs01
+  question: "Do FDA and EMA agree on whether a regulator should recommend specific PRO instruments in cancer trials?"
+  type: comparative
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "FDA does not endorse any specific PRO measure"}
+    - {source: ema-pro-oncology-appendix2, anchor: "This appendix does not cover the validation of instruments nor does it make specific recommendations regarding the instrument to select"}
+  gold: "Yes: FDA does not endorse any specific measure (examples are illustrative) and EMA's appendix makes no specific instrument recommendation."
+- id: xs02
+  question: "How do FDA and EMA approach the timing and frequency of PRO assessments in oncology trials?"
+  type: comparative
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "Assessment frequency should be higher within the first few treatment cycles"}
+    - {source: ema-pro-oncology-appendix2, anchor: "The overall frequency of assessment depends on"}
+  gold: "FDA gives concrete advice (baseline, more frequent early, example schedule); EMA lists factors that should drive frequency (natural history, hypothesis, analysis, treatment, recall period, burden)."
+- id: xs03
+  question: "How do FDA and EMA view patient-reported symptomatic adverse events relative to clinician safety reporting?"
+  type: comparative
+  relevant:
+    - {source: fda-core-pros-2024, anchor: "are intended to complement, not replace, safety data"}
+    - {source: ema-anticancer-gl-rev6, anchor: "may be complementary tools for assessing the tolerability of anticancer products' safety profiles"}
+    - {source: ema-pro-oncology-appendix2, anchor: "clinicians miss or underestimate a large proportion of the symptomatic adverse events"}
+  gold: "Both see them as complementary: FDA says they complement, not replace, safety data; EMA says PROs complement tolerability assessment and notes clinicians underestimate symptomatic AEs."
+- id: xs04
+  question: "How have EMA's views on open-label trials for quality of life evidence changed between 2005 and the oncology PRO appendix?"
+  type: comparative
+  relevant:
+    - {source: ema-hrql-2005, anchor: "Therefore, open-label studies are not recommended"}
+    - {source: ema-pro-oncology-appendix2, anchor: "In these circumstances, PRO data should also be supported by objective measures"}
+  gold: "The 2005 paper did not recommend open-label studies for HRQL; the oncology appendix accepts that some data can only come from open-label RCTs if supported by objective measures and careful planning."
+- id: xs05
+  question: "How do FDA and EMA treat proxy reporting of patient-reported outcomes?"
+  type: comparative
+  relevant:
+    - {source: fda-pfdd3-2025, anchor: "Concepts that are only known by the patient (e.g., symptoms) should be measured by a PRO"}
+    - {source: ema-pro-oncology-appendix2, anchor: "in general proxy reporting should be avoided"}
+  gold: "Both discourage it: FDA prefers self-report or an ObsRO of observable behaviours; EMA says avoid unless the patient cannot contribute."
+- id: xs06
+  question: "Which breast cancer symptoms reported by patients in 2015 map onto FDA's 2024 core PRO concepts?"
+  type: multi_hop
+  relevant:
+    - {source: fda-vop-breast-2015, anchor: "Fatigue and weakness, pain, and depression or anxiety were among the most commonly mentioned symptoms"}
+    - {source: fda-core-pros-2024, anchor: "symptoms that patients have reported as being important across advanced cancer settings, such as pain, anorexia, and fatigue"}
+  gold: "Fatigue and pain map onto disease-related symptoms and symptomatic AEs; impacts on daily activities map onto physical and role function. Anxiety/depression fall outside the core set."
+- id: xs07
+  question: "How should treatment discontinuation be considered when defining a PRO endpoint in a cancer trial?"
+  type: multi_hop
+  relevant:
+    - {source: ich-e9r1-2020, anchor: "Intercurrent events are events occurring after treatment initiation that affect either the interpretation or the existence of the measurements"}
+    - {source: fda-core-pros-2024, anchor: "obtaining PRO data from patients at time of early withdrawal"}
+    - {source: ema-pro-oncology-appendix2, anchor: "continued assessment postprogression and during next-line therapy may also be informative"}
+  gold: "As an intercurrent event to address in the estimand (treatment policy, composite, while-on-treatment...); FDA and EMA both ask to keep collecting PROs at withdrawal or after progression."
+- id: xs08
+  question: "How do FDA's PFDD series and EMA's patient experience reflection paper each define patient experience data?"
+  type: comparative
+  relevant:
+    - {source: fda-pfdd1-2020, anchor: "Title III, Section 3001 of the 21st Century Cures"}
+    - {source: ema-ped-2025, anchor: "PED are considered to be data that directly reflect the experience of a patient or carer"}
+  gold: "FDA uses the statutory definition in the 21st Century Cures Act (as amended by FDARA); EMA's draft defines PED as data directly reflecting patient or carer experience without professional or AI interpretation."
+- id: xs09
+  question: "How do FDA and EMA approach meaningful change thresholds for PRO or HRQL scores?"
+  type: comparative
+  relevant:
+    - {source: fda-pfdd4-2023, anchor: "Sponsors can consider the use of anchor-based methods for identifying MSD"}
+    - {source: ema-hrql-2005, anchor: "the determination of MID should be based upon a combination of statistical reasoning and clinical judgment"}
+    - {source: fda-core-pros-2024, anchor: "including the threshold for and interpretation of a meaningful change in score(s), if relevant"}
+  gold: "FDA's draft PFDD4 favours anchor-based methods and ranges of thresholds; EMA (2005) asks to combine statistical reasoning and clinical judgment; FDA's core PRO guidance wants thresholds pre-specified."
+- id: xs10
+  question: "What do FDA and EMA say about the validation of PRO instruments before pivotal trials?"
+  type: comparative
+  relevant:
+    - {source: ema-hrql-2005, anchor: "In principle, the same study should not be used to validate the HRQL instrument and to test for the HRQL change"}
+    - {source: ema-ped-2025, anchor: "an unequivocal definition of a 'validated' PRO instrument remains challenging"}
+    - {source: fda-pfdd3-2025, anchor: "This section describes eight components (see Table 2)"}
+  gold: "EMA prefers validation before confirmatory trials but notes no consensus on what 'validated' means; FDA frames it as an evidence-based rationale across eight components for a context of use."
