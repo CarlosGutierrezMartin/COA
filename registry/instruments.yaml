@@ -71,9 +71,13 @@ instruments:
       - "QLQ-BR23"
       - "EORTC QLQ BR23"
       - "EORTC breast cancer module BR23"
+      - "BR23"
+      - "QLQ-B23"
+      - "EORTC QLQ B23"
+      - "EORTC-QLQ B23"
     coa_type: PRO
     licensor: EORTC Quality of Life Group
-    note: "Superseded by the updated breast module QLQ-BR45 (2019); still declared in older trials."
+    note: "Superseded by the updated breast module QLQ-BR42 (EORTC: 'should be used instead of the old version'); still declared in older trials."
     licence:
       type: permission_required
       commercial_use: "Module of the QLQ-C30: written prior consent required; fee-bearing agreement for for-profit sponsored studies."
@@ -91,6 +95,7 @@ instruments:
       - "EORTC QLQ BR45"
       - "EORTC breast cancer module BR45"
     coa_type: PRO
+    note: "Name of the updated breast module at the end of its phase 3; after phase 4 validation three items were removed and it became QLQ-BR42 (qol.eortc.org, checked 2026-12-17). Trials registered during development name it BR45."
     licensor: EORTC Quality of Life Group
     licence:
       type: permission_required
@@ -118,6 +123,100 @@ instruments:
       verified_on: 2026-12-16
     source_ids: []
 
+  - id: eortc-qlq-br42
+    acronym: EORTC QLQ-BR42
+    name: EORTC Quality of Life Questionnaire Breast Cancer Module 42
+    aliases:
+      - "QLQ-BR42"
+      - "EORTC QLQ BR42"
+      - "EORTC breast cancer module BR42"
+      - "BR42"
+    note: "Validated update of QLQ-BR23; called QLQ-BR45 before phase 4 validation."
+    coa_type: PRO
+    licensor: EORTC Quality of Life Group
+    licence:
+      type: permission_required
+      commercial_use: "Module of the QLQ-C30: written prior consent required; fee-bearing agreement for for-profit sponsored studies."
+      redistribution_allowed: false
+      terms_url: https://qol.eortc.org/questionnaires/conditions-of-use/
+      verified: true
+      verified_on: 2026-12-17
+    source_ids: []
+
+  - id: eortc-qlq-bn20
+    acronym: EORTC QLQ-BN20
+    name: EORTC Quality of Life Questionnaire Brain Neoplasm Module 20
+    aliases:
+      - "QLQ-BN20"
+      - "EORTC QLQ BN20"
+      - "BN20"
+      - "BN-20"
+    coa_type: PRO
+    licensor: EORTC Quality of Life Group
+    licence:
+      type: permission_required
+      commercial_use: "Module of the QLQ-C30: written prior consent required; fee-bearing agreement for for-profit sponsored studies."
+      redistribution_allowed: false
+      terms_url: https://qol.eortc.org/questionnaires/conditions-of-use/
+      verified: true
+      verified_on: 2026-12-17
+    source_ids: []
+
+  - id: fact-g
+    acronym: FACT-G
+    name: Functional Assessment of Cancer Therapy - General
+    aliases:
+      - "FACT G"
+      - "Functional Assessment of Cancer Therapy-General"
+      - "Functional Assessment of Cancer Therapy General"
+    coa_type: PRO
+    licensor: FACIT.org
+    licence:
+      type: licence_required
+      commercial_use: "Registration and licence required for any use; fees not stated on the terms page."
+      redistribution_allowed: false
+      terms_url: https://www.facit.org/copyright-terms-of-use
+      verified: true
+      verified_on: 2026-12-17
+    source_ids: []
+
+  - id: fact-es
+    acronym: FACT-ES
+    name: Functional Assessment of Cancer Therapy - Endocrine Symptoms
+    aliases:
+      - "FACT ES"
+      - "Functional Assessment of Cancer Therapy-Endocrine Symptoms"
+      - "Functional Assessment of Cancer Therapy - Endocrine Subscale"
+      - "FACT-B-ES"
+      - "FACT-B+ES"
+    coa_type: PRO
+    licensor: FACIT.org
+    licence:
+      type: licence_required
+      commercial_use: "Registration and licence required for any use; fees not stated on the terms page."
+      redistribution_allowed: false
+      terms_url: https://www.facit.org/copyright-terms-of-use
+      verified: true
+      verified_on: 2026-12-17
+    source_ids: []
+
+  - id: promis-29
+    acronym: PROMIS-29
+    name: PROMIS-29 Profile
+    aliases:
+      - "PROMIS 29"
+      - "PROMIS-29 Profile"
+    coa_type: PRO
+    licensor: PROMIS Health Organization
+    licence:
+      type: terms_of_use
+      commercial_use: "PROMIS Terms and Conditions (dated 2026-02-27): personal and non-commercial use limitation; modifying, distributing or translating items requires permission."
+      redistribution_allowed: false
+      terms_url: https://assessmentcenter.net/ac_api/2012-01/Terms/PROMIS
+      verified: true
+      verified_on: 2026-12-17
+    source_ids: []
+
   # --- Licence not verified from a primary source: listed, no licence claim shown ---
   - id: eq-5d-5l
     acronym: EQ-5D-5L
@@ -143,3 +242,17 @@ instruments:
     licence:
       verified: false
       unverified_reason: "MD Anderson's page (checked 2026-12-16) routes all use through an order form but publishes no terms, fees or redistribution rules."
+  - id: eq-5d-3l
+    acronym: EQ-5D-3L
+    name: EuroQol 5-Dimension 3-Level
+    aliases:
+      - "EQ5D3L"
+      - "EQ-5D 3L"
+      - "EuroQol EQ-5D-3L"
+      - "EuroQol 5 Dimensions 3 Levels"
+      - "EuroQol-5 Dimension 3-level"
+    coa_type: PRO
+    licensor: EuroQol Research Foundation
+    licence:
+      verified: false
+      unverified_reason: "Same licensor as EQ-5D-5L: no terms page located on euroqol.org (checked 2026-12-16); secondary sources only."

@@ -32,12 +32,14 @@ def ids(matches):
     ("Health-related quality of life (FACT-B)", {("fact-b", "exact")}),
     ("Pain measured with the BPI", {("bpi", "exact")}),
     ("Functional Assesment of Cancer Therapy Breast", {("fact-b", "fuzzy")}),
-    ("FACT-G total score", set()),
-    ("EORTC Breast Cancer Module (BR42)", set()),                        # newer module, not BR23/BR45
-    ("EuroQol-5 Dimension 3-level (EQ-5D-3L)", set()),                    # 3L is not 5L
+    ("FACT-G total score", {("fact-g", "exact")}),
+    ("EORTC Breast Cancer Module (BR42)", {("eortc-qlq-br42", "normalized")}),  # its own entry, not BR23/BR45
+    ("EuroQol-5 Dimension 3-level (EQ-5D-3L)", {("eq-5d-3l", "exact")}),  # 3L is not 5L
     ("Functional Assessment of Cancer Therapy-Brain", set()),             # a word swapped, not misspelt
     ("European Organization for Research and Treatment of Cancer Quality of Life Questionnaire Breast", set()),
     ("EuroQuol 5-Dimension 5 Level index", {("eq-5d-5l", "fuzzy")}),
+    ("HRQoL using QLQ-C30 and BR23", {("eortc-qlq-c30", "exact"), ("eortc-qlq-br23", "exact")}),
+    ("Functional Assessment of Cancer Therapy-Endocrine Symptoms (FACT-ES)", {("fact-es", "exact")}),
     ("Evaluate the pharmacokinetics of BPI-16350", {("bpi", "normalized")}),  # caught, but left for review
     ("EQ-5D index", set()),
     ("Progression-free survival", set()),
