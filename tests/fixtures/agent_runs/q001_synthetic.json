@@ -1,0 +1,221 @@
+{
+ "format": 1,
+ "question": "Which core patient-reported outcomes does FDA recommend collecting in cancer clinical trials?",
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "budget": {
+  "max_model_calls": 8,
+  "max_total_tokens": 200000,
+  "max_cost_usd": 0.5
+ },
+ "model_responses": [
+  {
+   "id": "msg_0002",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "I will search the FDA guidance."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0001",
+     "name": "search_evidence",
+     "input": {
+      "query": "core patient-reported outcomes cancer clinical trials",
+      "coa_type": null,
+      "sources": [
+       "fda-core-pros-2024"
+      ]
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2100,
+    "output_tokens": 120
+   }
+  },
+  {
+   "id": "msg_0004",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0003",
+     "name": "get_passage",
+     "input": {
+      "chunk_id": 1
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4200,
+    "output_tokens": 60
+   }
+  },
+  {
+   "id": "msg_0006",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0005",
+     "name": "submit_answer",
+     "input": {
+      "abstain": false,
+      "abstain_reason": null,
+      "not_covered": null,
+      "claims": [
+       {
+        "text": "FDA recommends collecting disease-related symptoms, symptomatic adverse events, overall side effect impact, physical function and role function.",
+        "chunk_ids": [
+         1
+        ],
+        "support": "supported"
+       }
+      ]
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4600,
+    "output_tokens": 180
+   }
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_evidence",
+   "arguments": {
+    "query": "core patient-reported outcomes cancer clinical trials",
+    "coa_type": null,
+    "sources": [
+     "fda-core-pros-2024"
+    ]
+   },
+   "result": {
+    "passages": [
+     {
+      "chunk_id": 1,
+      "text": "Sponsors should collect a core set of patient-reported outcomes in cancer trials: disease-related symptoms, symptomatic adverse events, overall side effect impact, physical function and role function.",
+      "section_path": [
+       "Core patient-reported outcomes"
+      ],
+      "page": 3,
+      "page_end": 3,
+      "classification": "P1_public_redistributable",
+      "source_id": "fda-core-pros-2024",
+      "source_title": "Core Patient-Reported Outcomes in Cancer Clinical Trials. Guidance for Industry",
+      "issuer": "FDA (OCE, CDER, CBER)",
+      "url": "https://www.fda.gov/media/149994/download",
+      "version_id": 1,
+      "version_sha256": "d037f84108b4eaab3d7b10295459f71efb509092d9c3d5a959164728ce9f093e",
+      "retrieved_at": "2026-12-16",
+      "score": 0.0392
+     },
+     {
+      "chunk_id": 2,
+      "text": "Symptomatic adverse events can be assessed with an item library such as the PRO-CTCAE, selecting the items relevant to the expected toxicities of the treatment.",
+      "section_path": [
+       "Symptomatic adverse events"
+      ],
+      "page": 5,
+      "page_end": 5,
+      "classification": "P1_public_redistributable",
+      "source_id": "fda-core-pros-2024",
+      "source_title": "Core Patient-Reported Outcomes in Cancer Clinical Trials. Guidance for Industry",
+      "issuer": "FDA (OCE, CDER, CBER)",
+      "url": "https://www.fda.gov/media/149994/download",
+      "version_id": 1,
+      "version_sha256": "d037f84108b4eaab3d7b10295459f71efb509092d9c3d5a959164728ce9f093e",
+      "retrieved_at": "2026-12-16",
+      "score": 0.0192
+     },
+     {
+      "chunk_id": 3,
+      "text": "The schedule of assessments should be frequent enough to capture the onset and duration of side effects, for example weekly during the first cycles of therapy.",
+      "section_path": [
+       "Assessment frequency"
+      ],
+      "page": 7,
+      "page_end": 7,
+      "classification": "P1_public_redistributable",
+      "source_id": "fda-core-pros-2024",
+      "source_title": "Core Patient-Reported Outcomes in Cancer Clinical Trials. Guidance for Industry",
+      "issuer": "FDA (OCE, CDER, CBER)",
+      "url": "https://www.fda.gov/media/149994/download",
+      "version_id": 1,
+      "version_sha256": "d037f84108b4eaab3d7b10295459f71efb509092d9c3d5a959164728ce9f093e",
+      "retrieved_at": "2026-12-16",
+      "score": 0.0189
+     },
+     {
+      "chunk_id": 4,
+      "text": "Physical function describes the ability to carry out activities that require physical effort, from self-care to walking and climbing stairs.",
+      "section_path": [
+       "Physical function"
+      ],
+      "page": 6,
+      "page_end": 6,
+      "classification": "P1_public_redistributable",
+      "source_id": "fda-core-pros-2024",
+      "source_title": "Core Patient-Reported Outcomes in Cancer Clinical Trials. Guidance for Industry",
+      "issuer": "FDA (OCE, CDER, CBER)",
+      "url": "https://www.fda.gov/media/149994/download",
+      "version_id": 1,
+      "version_sha256": "d037f84108b4eaab3d7b10295459f71efb509092d9c3d5a959164728ce9f093e",
+      "retrieved_at": "2026-12-16",
+      "score": 0.0185
+     }
+    ]
+   }
+  },
+  {
+   "name": "get_passage",
+   "arguments": {
+    "chunk_id": 1
+   },
+   "result": {
+    "passage": {
+     "chunk_id": 1,
+     "text": "Sponsors should collect a core set of patient-reported outcomes in cancer trials: disease-related symptoms, symptomatic adverse events, overall side effect impact, physical function and role function.",
+     "section_path": [
+      "Core patient-reported outcomes"
+     ],
+     "page": 3,
+     "page_end": 3,
+     "bbox": [
+      {
+       "b": 600,
+       "l": 72,
+       "r": 540,
+       "t": 700,
+       "page": 3,
+       "origin": "BOTTOMLEFT"
+      }
+     ],
+     "classification": "P1_public_redistributable",
+     "source_id": "fda-core-pros-2024",
+     "source_title": "Core Patient-Reported Outcomes in Cancer Clinical Trials. Guidance for Industry",
+     "issuer": "FDA (OCE, CDER, CBER)",
+     "url": "https://www.fda.gov/media/149994/download",
+     "version_id": 1,
+     "version_sha256": "d037f84108b4eaab3d7b10295459f71efb509092d9c3d5a959164728ce9f093e",
+     "retrieved_at": "2026-12-16"
+    }
+   }
+  }
+ ],
+ "recorded_at": "2026-12-16T00:00:00+00:00",
+ "synthetic": true,
+ "note": "Synthetic: scripted model responses over the test fixture corpus (tests/fixtures/corpus.yaml). Replace or complement with a real run: coa ask --record tests/fixtures/agent_runs/<name>.json"
+}

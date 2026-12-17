@@ -78,7 +78,7 @@ recorded.
 | Area | Choice | Why | Rejected |
 | --- | --- | --- | --- |
 | Language and tooling | Python 3.12, `uv`, Pydantic v2 | One language for pipeline, harness and API; typed contracts | Poetry, pip-tools |
-| Database | PostgreSQL 16 on Supabase (free tier) with pgvector, full-text search and RLS; used at build time only | One source of truth: lineage, permissions and vectors queried together in SQL | Separate vector DB |
+| Database | PostgreSQL 17 on Supabase (free tier) with pgvector, full-text search and RLS; used at build time only | One source of truth: lineage, permissions and vectors queried together in SQL | Separate vector DB |
 | Parsing | Docling (MIT), lossless JSON export, OCR only when there is no text layer | Keeps section structure, tables, pages and boxes when available | Hand-written PyMuPDF, paid services |
 | Chunking | Docling `HybridChunker` (structure + token aware, repeated table headers) | Chunks that respect sections and tables | Fixed-size windows |
 | Embeddings | `BAAI/bge-m3`, local or on Colab (MIT, 1024 dims, 8192 tokens, multilingual), pinned revision | Spanish questions over English sources; no data leaves for embedding | Hosted embedding APIs |
@@ -114,7 +114,10 @@ Design rules:
   registry to each chunk. Public views filter on it in the database, not in
   application code.
 - **Versioned migrations** in `db/migrations/`, applied by CI to an empty
-  database on every change.
+  database on every change. `coa db migrate` applies them in order and records
+  each file's hash, so an edited migration is rejected. The same command runs
+  locally, in CI and from Colab through the Supabase session pooler, with no
+  Docker or Supabase CLI needed.
 
 ## Ingestion pipeline
 
@@ -156,7 +159,8 @@ device used next to the model revision.
 
 ## Hybrid retrieval
 
-Full-text search (`tsvector`, GIN index) catches exact acronyms and names such
+Full-text search (`tsvector`, GIN index, English configuration, query terms
+combined with OR so natural-language questions still match) catches exact acronyms and names such
 as "PRO-CTCAE" or "QLQ-BR45". Vector search (`pgvector`, HNSW index) catches
 paraphrases and Spanish questions over English text. Both ranked lists are
 fused with Reciprocal Rank Fusion inside one SQL function, following the
@@ -230,7 +234,18 @@ open model is chosen in v0.5 by evaluation, among those with a permissive
 licence that fit a Colab GPU.
 
 v0.1 ships a minimal agent with `search_evidence` and `get_passage`, traces and
-budget. v0.5 completes the six tools, the verifier with a calibrated judge and
+budget, plus a `submit_answer` tool whose citations are checked against the
+passages retrieved in the run (one repair attempt, then unsupported claims are
+dropped). The model layer is provider-agnostic, chosen by `COA_LLM_PROVIDER`: by
+default an open-weights model on any OpenAI-compatible server (Ollama or vLLM,
+for example on Colab), or Claude through the Messages API (`claude-opus-5-5`,
+adaptive thinking, effort `medium`) when a key is configured. The harness, tools, limits and traces are the same for
+both. Each claim carries a support level from
+[`governance/health-answers.md`](governance/health-answers.md) (verbatim,
+supported or partial; unsupported claims are removed) and the answer states
+what the sources do not cover, so partial answers are delimited instead of
+being either overstated or refused. In v0.1 the model proposes the level; the
+v0.5 verifier assigns it. v0.5 completes the six tools, the verifier with a calibrated judge and
 trajectory evaluation.
 
 ## Evaluation

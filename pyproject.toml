@@ -1,12 +1,43 @@
 [project]
 name = "coa-evidence-atlas"
-version = "0.0.1"
+version = "0.1.0.dev0"
 description = "Governed, citation-first evidence atlas for Clinical Outcome Assessments in breast cancer"
-requires-python = ">=3.11"
-dependencies = ["pyyaml>=6.0"]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.21",
+    "docling-core[chunking]>=2.48",
+    "httpx>=0.27",
+    "numpy>=1.26",
+    "pgvector>=0.3",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# GPU-friendly heavy steps: PDF parsing, embeddings, reranking. Installed on Colab
+# and in the ml CI job; the core package and its tests do not need them.
+ml = [
+    "docling>=2.50",
+    "sentence-transformers>=3.0",
+]
+
+[project.scripts]
+coa = "coa.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/coa"]
+
+[tool.uv]
+default-groups = []
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

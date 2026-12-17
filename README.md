@@ -40,8 +40,8 @@ Threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md).
 | Version | Delivers |
 | --- | --- |
 | v0.0 Foundations (done) | Source registry, vocabularies, data classification, eval questions, CI |
-| v0.1 Cited answers | Ingestion of 3 guidances, hybrid search, minimal agent with traces, `coa ask` |
-| v0.2 Instrument map | Instrument registry, ClinicalTrials.gov ingestion, entity resolution |
+| v0.1 Cited answers (in review) | Ingestion of 3 guidances, hybrid search, minimal agent with traces, `coa ask` |
+| v0.2 Instrument map (in review) | Instrument registry, ClinicalTrials.gov ingestion, entity resolution |
 | v0.3 Measured | 80–100 questions, four search configurations, report with confidence intervals |
 | v0.4 Governed and careful | Roles and RLS, threat model tests, audit, health answer policy |
 | v0.5 Full agent and export | Six tools, citation verifier, budgets, replay, open model vs Claude, static export |
@@ -53,20 +53,95 @@ Threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md).
 registry/sources.yaml          # every source, with verified licence and classification
 registry/instruments.yaml      # instrument metadata (never items)
 registry/vocabulary/           # core outcomes, COA types, COSMIN properties
+db/migrations/                 # versioned SQL schema, hybrid_search
+notebooks/colab_runner.ipynb   # thin GPU runner for the same CLI
 docs/architecture.md           # system design
 docs/roadmap.md                # versions and acceptance criteria
 docs/governance/               # data classification and handling rules
 docs/security/                 # threat model
 eval/questions_v0.yaml         # evaluation questions, written before indexing
-scripts/validate_registry.py   # governance checks run in CI
+src/coa/                       # package and `coa` CLI
 ```
 
-## Run the checks
+## Run v0.1 end to end
+
+Requires [uv](https://docs.astral.sh/uv/) and a PostgreSQL database with
+pgvector (a Supabase project works as is).
+
+### 1. Install and configure
 
 ```bash
-pip install "pyyaml>=6.0" "pytest>=8"
-python scripts/validate_registry.py
-pytest -q
+uv sync --extra dev --extra ml     # ml: Docling, bge-m3, reranker (several GB on first use)
+cp .env.example .env               # then fill in the values
+```
+
+`.env` holds `COA_DATABASE_URL` (Supabase: *Connect > Session pooler*). An LLM
+is only needed for `coa ask`, and the layer is model-agnostic: Claude
+(`ANTHROPIC_API_KEY`, or `ant auth login`) or an open model on any
+OpenAI-compatible server such as Ollama or vLLM (`COA_LLM_PROVIDER=openai_compatible`).
+Never commit `.env`.
+
+### 2. Schema and registry
+
+```bash
+uv run coa db migrate              # applies db/migrations in order
+uv run coa registry sync           # validates and loads registry/sources.yaml
+```
+
+### 3. Ingest the three v0.1 guidances
+
+Parsing and embeddings are much faster on a GPU: run
+[`notebooks/colab_runner.ipynb`](notebooks/colab_runner.ipynb) on Google Colab
+(it calls the same commands), or locally:
+
+```bash
+for s in fda-core-pros-2024 fda-pfdd3-2025 ema-pro-oncology-appendix2; do
+  uv run coa ingest --source "$s"   # download -> parse -> embed -> load; safe to re-run
+done
+uv run coa qc --report reports/qc.md
+```
+
+If a site refuses the automated download, save the PDF from a browser and pass
+`--file path/to.pdf`.
+
+### 4. Search, evaluate, ask
+
+```bash
+uv run coa search "PRO-CTCAE symptomatic adverse events"
+uv run coa eval retrieval -o reports/retrieval.md
+uv run coa ask "Which core patient-reported outcomes does FDA recommend?"
+uv run coa ask --replay tests/fixtures/agent_runs/q001_synthetic.json   # no API, no database
+```
+
+`coa ask` prints each claim with its citations (source, version hash, retrieval
+date, page) and how strongly the passages support it; when the sources cover
+only part of a question it says which part is not covered. The run is stored
+in `agent_runs` and `agent_steps`.
+
+### 5. Instrument map (v0.2)
+
+```bash
+uv run coa trials ingest                     # ClinicalTrials.gov API v2: breast cancer, phase 3, interventional
+uv run coa resolve                           # outcome text -> registry instruments, with method and confidence
+uv run coa instruments                       # licence state, licensor, trials per instrument
+uv run coa trials --instrument eortc-qlq-c30 # NCT ids with the outcome text as registered
+uv run coa review export queue.csv           # low-confidence links for a person to decide
+uv run coa review import queue.csv --reviewer "Your name"
+uv run coa eval resolution-sample            # blind sample to label, then:
+uv run coa eval resolution                   # precision and recall with 95 % intervals
+```
+
+Re-running `coa trials ingest` writes nothing unless a study changed upstream.
+Contact details are dropped before storage, and outcome text is never edited.
+A weekly workflow (`.github/workflows/trials-weekly.yml`) keeps the data
+current once the `SUPABASE_DB_URL` repository secret exists.
+
+### Tests
+
+```bash
+uv run coa registry validate
+uv run pytest -q                                  # database tests need COA_TEST_DATABASE_URL
+COA_RUN_ML=1 uv run pytest tests/test_ml.py      # real models
 ```
 
 ## Key references

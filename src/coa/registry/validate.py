@@ -1,7 +1,7 @@
 """Validate the source registry, instrument registry, vocabularies and eval set.
 
 Fails (exit 1) when a governance rule is broken, so CI blocks the change.
-Usage: python scripts/validate_registry.py [repo_root]
+Usage: coa registry validate [--root PATH]
 """
 from __future__ import annotations
 
@@ -40,6 +40,8 @@ def check_sources(sources: list[dict]) -> list[str]:
         url = str(s.get("url", ""))
         if not url.startswith("https://"):
             errors.append(f"source {sid}: url must be https")
+        if "download_url" in s and not str(s["download_url"]).startswith("https://"):
+            errors.append(f"source {sid}: download_url must be https")
         lic = s.get("licence") or {}
         if lic.get("verified") is not True:
             errors.append(f"source {sid}: licence not verified; sources cannot enter the registry unverified")
@@ -56,8 +58,18 @@ def check_sources(sources: list[dict]) -> list[str]:
 
 
 def check_instruments(instruments: list[dict], source_ids: set[str]) -> list[str]:
+    from coa.instruments.normalize import normalize
+
     errors: list[str] = []
     seen: set[str] = set()
+    alias_owner: dict[str, str] = {}
+    for ins in instruments:
+        for a in [ins.get("acronym"), ins.get("name"), *(ins.get("aliases") or [])]:
+            if not a:
+                continue
+            n = normalize(a)
+            if alias_owner.setdefault(n, ins.get("id")) != ins.get("id"):
+                errors.append(f"instrument {ins.get('id')}: alias {a!r} also names {alias_owner[n]}")
     for ins in instruments:
         iid = ins.get("id", "<missing id>")
         if iid in seen:
@@ -70,6 +82,8 @@ def check_instruments(instruments: list[dict], source_ids: set[str]) -> list[str
             for field in ("terms_url", "redistribution_allowed", "verified_on"):
                 if field not in lic:
                     errors.append(f"instrument {iid}: verified licence lacks '{field}'")
+        elif not lic.get("unverified_reason"):
+            errors.append(f"instrument {iid}: unverified licence must state unverified_reason")
         for sid in ins.get("source_ids", []) or []:
             if sid not in source_ids:
                 errors.append(f"instrument {iid}: unknown source_id {sid}")
@@ -121,16 +135,3 @@ def validate(root: Path) -> list[str]:
         if not data.get("source"):
             errors.append(f"vocabulary {vocab.name}: missing source")
     return errors
-
-
-def main() -> int:
-    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
-    errors = validate(root)
-    for e in errors:
-        print(f"ERROR {e}")
-    print(f"{len(errors)} error(s)")
-    return 1 if errors else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

@@ -1,0 +1,56 @@
+# Synthetic passages written for tests (paraphrases, not quotations), loaded
+# through the real loader under the ids of registered sources.
+fda-core-pros-2024:
+  - section: [Core patient-reported outcomes]
+    page: 3
+    text: >-
+      Sponsors should collect a core set of patient-reported outcomes in cancer trials:
+      disease-related symptoms, symptomatic adverse events, overall side effect impact,
+      physical function and role function.
+  - section: [Symptomatic adverse events]
+    page: 5
+    text: >-
+      Symptomatic adverse events can be assessed with an item library such as the
+      PRO-CTCAE, selecting the items relevant to the expected toxicities of the treatment.
+  - section: [Assessment frequency]
+    page: 7
+    text: >-
+      The schedule of assessments should be frequent enough to capture the onset and
+      duration of side effects, for example weekly during the first cycles of therapy.
+  - section: [Physical function]
+    page: 6
+    text: >-
+      Physical function describes the ability to carry out activities that require
+      physical effort, from self-care to walking and climbing stairs.
+fda-pfdd3-2025:
+  - section: [Fit-for-purpose]
+    page: 4
+    text: >-
+      A clinical outcome assessment is fit for purpose when the level of validation is
+      sufficient for its context of use in the trial and supports regulatory decisions.
+  - section: [Modifying an existing instrument]
+    page: 9
+    text: >-
+      An existing instrument may be modified rather than developing a new one when the
+      changes keep its measurement properties, supported by qualitative evidence.
+  - section: [Content validity]
+    page: 12
+    text: >-
+      Evidence of content validity includes concept elicitation interviews and cognitive
+      interviews showing that patients understand the items as intended.
+ema-pro-oncology-appendix2:
+  - section: [Purpose of PRO data]
+    page: 2
+    text: >-
+      Patient-reported outcome data can support the assessment of benefit and risk by
+      describing symptoms and health-related quality of life from the patient perspective.
+  - section: [Choice of instrument]
+    page: 6
+    text: >-
+      The guideline does not recommend any specific questionnaire; the choice should be
+      justified by the research objective and the population.
+  - section: [Missing data]
+    page: 10
+    text: >-
+      Missing questionnaires are frequent in oncology and the analysis plan should
+      describe how missing data will be handled.

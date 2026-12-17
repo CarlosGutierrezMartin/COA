@@ -2,16 +2,136 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  registry:
+  test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      COA_TEST_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
-      - run: pip install "pyyaml>=6.0" "pytest>=8"
-      - run: python scripts/validate_registry.py
-      - run: pytest -q
+          enable-cache: true
+      - run: uv sync --locked --extra dev
+      - run: uv run coa --help
+      - run: uv run coa registry validate
+      - name: Apply all migrations to an empty database
+        env:
+          COA_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+        run: uv run coa db migrate
+      - run: uv run pytest -q
+      - name: Quality checks on the fixture corpus
+        env:
+          COA_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+        run: |
+          uv run coa registry sync
+          uv run python -m tests.ci_load_fixture
+          uv run coa qc --report qc_report.md
+      - name: Publish QC report
+        if: always()
+        run: test -f qc_report.md && cat qc_report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qc-report
+          path: qc_report.md
+          if-no-files-found: ignore
+
+  # Real models (bge-m3, bge-reranker-v2-m3, Docling) on CPU. Several GB of
+  # downloads, cached between runs; runs on pull requests, main and on demand.
+  ml:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      COA_TEST_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+      COA_RUN_ML: "1"
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('src/coa/config.py') }}-${{ hashFiles('uv.lock') }}
+          restore-keys: hf-${{ hashFiles('src/coa/config.py') }}-
+      - name: Install with CPU-only torch
+        run: |
+          uv venv --python 3.12
+          uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -e ".[ml,dev]" reportlab
+      - run: uv run --no-sync pytest -q -s tests/test_ml.py
+
+  # The real ClinicalTrials.gov API v2: checks our assumptions about its shape,
+  # then runs the whole v0.2 chain (ingest, resolve, instruments) on a
+  # throwaway database and publishes the coverage table in the job summary.
+  ctgov:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      COA_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+      COA_RUN_LIVE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --extra dev
+      - run: uv run pytest -q tests/test_trials_live.py
+      - name: Ingest, resolve and summarise
+        run: |
+          uv run coa db migrate
+          uv run coa registry sync
+          uv run coa trials ingest | tee ingest.txt
+          uv run coa trials ingest | tee ingest_again.txt
+          grep -q " 0 inserted, 0 updated" ingest_again.txt
+          uv run coa resolve | tee resolve.txt
+          uv run coa instruments | tee instruments.txt
+          uv run python -m tests.ci_resolution_summary | tee resolution_summary.md
+          uv run coa review export review_queue.csv
+          uv run coa eval resolution-sample eval_sample/resolution_sample.csv
+          {
+            echo '## ClinicalTrials.gov v0.2 run'
+            echo '```'
+            cat ingest.txt ingest_again.txt resolve.txt instruments.txt
+            echo '```'
+            cat resolution_summary.md
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ctgov-run
+          path: |
+            *.txt
+            review_queue.csv
+            eval_sample/
+          if-no-files-found: ignore
