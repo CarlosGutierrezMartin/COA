@@ -194,39 +194,54 @@ def eval_retrieval(
         None, "--config", help="fts, vector, hybrid, hybrid+rerank (default: all)."
     ),
     k: int = typer.Option(8, "-k"),
+    experiment: Optional[str] = typer.Option(
+        None, "--experiment", help="Run a pre-registered experiment from docs/experiments/ (e.g. fusion-2026-12)."
+    ),
     root: Optional[Path] = RootOpt,
 ) -> None:
     """Compute recall@k and MRR per search configuration and write a Markdown report."""
     from coa.config import EMBEDDING_REVISION, RERANKER_REVISION, get_settings
     from coa.db import connect
-    from coa.eval.retrieval import CONFIGS, evaluate, ingested_sources, report, select_questions
+    from coa.eval.retrieval import CONFIGS, EXPERIMENTS, evaluate, ingested_sources, report, select_questions
 
-    configs = config or list(CONFIGS)
-    unknown = set(configs) - set(CONFIGS)
+    table = CONFIGS
+    if experiment:
+        if experiment not in EXPERIMENTS:
+            typer.echo(f"Unknown experiment {experiment!r}; known: {', '.join(EXPERIMENTS)}", err=True)
+            raise typer.Exit(2)
+        table = EXPERIMENTS[experiment]
+        if output == Path("reports/retrieval.md"):
+            output = Path(f"reports/experiment-{experiment}.md")
+    configs = config or list(table)
+    unknown = set(configs) - set(table)
     if unknown:
         typer.echo(f"Unknown configuration(s): {', '.join(sorted(unknown))}", err=True)
         raise typer.Exit(2)
     settings = get_settings()
     v1 = _root(root) / "eval" / "v1"
     qpath = questions or (v1 if v1.is_dir() else _root(root) / "eval" / "questions_v0.yaml")
-    if "hybrid+rerank" in configs and config is None and not settings.reranker_enabled():
-        configs.remove("hybrid+rerank")
-        typer.echo("reranker disabled (no GPU or COA_USE_RERANKER=false): skipping hybrid+rerank", err=True)
-    if "hybrid+rerank" in configs:
+    reranked = [c for c in configs if table[c].get("rerank_on")]
+    if reranked and config is None and not settings.reranker_enabled():
+        configs = [c for c in configs if c not in reranked]
+        typer.echo(f"reranker disabled (no GPU or COA_USE_RERANKER=false): skipping {', '.join(reranked)}", err=True)
+        reranked = []
+    if reranked:
         settings = settings.model_copy(update={"use_reranker": True})
-    retriever = _retriever(settings, need_reranker="hybrid+rerank" in configs)
+    retriever = _retriever(settings, need_reranker=bool(reranked))
     with connect() as conn:
         available = ingested_sources(conn)
         chosen, skipped = select_questions(qpath, available)
         if not chosen:
             typer.echo("No scorable questions: ingest the v0.1 sources first.", err=True)
             raise typer.Exit(1)
-        results = evaluate(conn, retriever, chosen, configs, k)
-    meta = {"questions": qpath.name, "sources": ", ".join(sorted(available)),
+        results = evaluate(conn, retriever, chosen, configs, k, table=table)
+    meta = {**({"experiment": experiment} if experiment else {}), "questions": qpath.name, "sources": ", ".join(sorted(available)),
             "embeddings": f"bge-m3@{EMBEDDING_REVISION[:7]}", "reranker": f"bge-reranker-v2-m3@{RERANKER_REVISION[:7]}",
-            "candidates": settings.hybrid_candidates, "rrf_k": settings.rrf_k}
+            "candidates": settings.hybrid_candidates, "rrf_k": settings.rrf_k,
+            **({} if experiment else {"fts": settings.fts_ranking, "fts_weight": settings.fts_weight})}
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(report(results, skipped, k, meta, chunk_level=qpath.is_dir()), encoding="utf-8")
+    output.write_text(report(results, skipped, k, meta, chunk_level=qpath.is_dir(), halves=bool(experiment)),
+                      encoding="utf-8")
     for cr in results:
         typer.echo(f"{cr.name:14s} recall@{k}={cr.mean('recall'):.3f} MRR={cr.mean('reciprocal_rank'):.3f}")
     typer.echo(f"report -> {output}")

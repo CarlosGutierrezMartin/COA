@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     # Retrieval
     hybrid_candidates: int = Field(default=40, validation_alias="COA_HYBRID_CANDIDATES")
     rrf_k: int = Field(default=50, validation_alias="COA_RRF_K")
+    # Full-text ranking and its weight in fusion (docs/experiments/2026-12-fts-and-fusion.md)
+    fts_ranking: Literal["bm25", "ts_rank_cd"] = Field(default="bm25", validation_alias="COA_FTS_RANKING")
+    fts_weight: float = Field(default=1.0, validation_alias="COA_FTS_WEIGHT")
     top_k: int = Field(default=8, validation_alias="COA_TOP_K")
     # "auto": rerank only when a GPU is available. On CPU, bge-reranker-v2-m3 takes
     # about 49 s per query for 40 candidates (measured in the ml CI job, 4 CPUs).

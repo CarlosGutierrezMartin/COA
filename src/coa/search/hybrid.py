@@ -8,6 +8,7 @@ import numpy as np
 import psycopg
 
 Mode = Literal["hybrid", "fts", "vector"]
+FtsRanking = Literal["bm25", "ts_rank_cd"]
 
 
 @dataclass
@@ -41,6 +42,8 @@ def hybrid_search(
     coa_type: str | None = None,
     sources: list[str] | None = None,
     classifications: list[str] | None = None,
+    fts_ranking: FtsRanking = "bm25",
+    fts_weight: float = 1.0,
 ) -> list[Hit]:
     vec = None
     if mode != "fts":
@@ -48,7 +51,7 @@ def hybrid_search(
             raise ValueError(f"mode={mode!r} needs a query embedder")
         vec = embedder.embed([query])[0]
     rows = conn.execute(
-        """select * from hybrid_search(%s, %s, %s, %s, %s, %s, %s, %s)""",
-        (query, vec, match_count, rrf_k, mode, coa_type, sources, classifications),
+        """select * from hybrid_search(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+        (query, vec, match_count, rrf_k, mode, coa_type, sources, classifications, fts_ranking, fts_weight),
     ).fetchall()
     return [Hit(*r) for r in rows]

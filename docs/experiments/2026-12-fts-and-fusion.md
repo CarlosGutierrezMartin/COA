@@ -52,4 +52,25 @@ Each H is measured with and without the cross-encoder reranker.
 
 ## Results
 
-_Pending._
+### Full-text ranking (2026-12-17)
+
+Run read-only against the Supabase corpus (12 sources, 757 chunks, chunker
+version 2) on the 110 retrieval questions of `eval/v1` (the 5 date and status
+questions are type `metadata` and not scored here). F0 reproduces the full-text
+row of the Colab run on the same questions (MRR 0.346), which checks the
+harness.
+
+| Variant | MRR half 1 | MRR half 2 | MRR all | recall@8 all |
+| --- | --- | --- | --- | --- |
+| F0 `ts_rank_cd`, all terms | 0.359 | 0.332 | 0.346 | 0.552 |
+| F1 `ts_rank_cd`, common terms dropped | 0.394 | 0.437 | 0.415 | 0.644 |
+| F2 BM25 | 0.566 | 0.619 | **0.592** | **0.761** |
+
+F1 and F2 both beat F0 on both halves; F2 has the higher overall MRR, so
+**F2 (BM25) replaces F0** and is the full-text ranking used in H2 and H3.
+For scale: vector search alone has MRR 0.628 on the same 110 questions.
+
+### Fusion
+
+_Pending: needs query embeddings and the reranker (Colab, section 8 of the
+runner notebook)._

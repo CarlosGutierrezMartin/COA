@@ -37,6 +37,29 @@ CONFIGS: dict[str, dict] = {
     "hybrid+rerank": {"mode": "hybrid", "rerank_on": True},
 }
 
+# Pre-registered experiments (docs/experiments/). Each is a fixed list of
+# configurations; the report adds MRR on the two halves of the question set.
+def _h(ranking: str, weight: float, rerank: bool) -> dict:
+    return {"mode": "hybrid", "rerank_on": rerank, "fts_ranking": ranking, "fts_weight": weight}
+
+
+EXPERIMENTS: dict[str, dict[str, dict]] = {
+    # docs/experiments/2026-12-fts-and-fusion.md
+    "fusion-2026-12": {
+        "fts ts_rank_cd": {"mode": "fts", "rerank_on": False, "fts_ranking": "ts_rank_cd"},
+        "fts bm25": {"mode": "fts", "rerank_on": False, "fts_ranking": "bm25"},
+        "vector": {"mode": "vector", "rerank_on": False},
+        "H0": _h("ts_rank_cd", 1.0, False),
+        "H1": _h("ts_rank_cd", 0.5, False),
+        "H2": _h("bm25", 1.0, False),
+        "H3": _h("bm25", 0.5, False),
+        "H0+rerank": _h("ts_rank_cd", 1.0, True),
+        "H1+rerank": _h("ts_rank_cd", 0.5, True),
+        "H2+rerank": _h("bm25", 1.0, True),
+        "H3+rerank": _h("bm25", 0.5, True),
+    },
+}
+
 
 @dataclass
 class QuestionResult:
@@ -152,10 +175,12 @@ def evaluate(
     questions: list[dict],
     configs: list[str],
     k: int = 8,
+    table: dict[str, dict] | None = None,
 ) -> list[ConfigResult]:
+    table = table or CONFIGS
     out = []
     for name in configs:
-        cfg = CONFIGS[name]
+        cfg = table[name]
         cr = ConfigResult(name)
         for q in questions:
             res = retriever.search(conn, q["question"], top_k=k, **cfg)
@@ -175,8 +200,17 @@ def evaluate(
     return out
 
 
+def half_means(cr: ConfigResult, attr: str = "reciprocal_rank") -> tuple[float, float]:
+    """Mean of ``attr`` over questions in odd and even positions of the sorted id list."""
+    ids = sorted(r.qid for r in cr.results)
+    first = set(ids[0::2])
+    a = [getattr(r, attr) for r in cr.results if r.qid in first]
+    b = [getattr(r, attr) for r in cr.results if r.qid not in first]
+    return (statistics.fmean(a) if a else 0.0, statistics.fmean(b) if b else 0.0)
+
+
 def report(results: list[ConfigResult], skipped: list[tuple[str, str]], k: int, meta: dict,
-           chunk_level: bool = False) -> str:
+           chunk_level: bool = False, halves: bool = False) -> str:
     if chunk_level:
         how = (
             f"Relevance is **chunk-level**: each question names its relevant passages by a verbatim anchor; "
@@ -212,6 +246,18 @@ def report(results: list[ConfigResult], skipped: list[tuple[str, str]], k: int, 
             f"| {cr.mean('reciprocal_rank'):.3f} | {ml:.2f}–{mh:.2f} |"
             + (f" {cr.mean('source_recall'):.3f} |" if chunk_level else "")
         )
+    if halves and results:
+        lines += ["", "## Halves of the question set",
+                  "",
+                  "Questions in odd and even positions of the sorted id list, to check that a difference "
+                  "holds on both halves rather than on one set of questions.",
+                  "",
+                  "| Configuration | MRR half 1 | MRR half 2 | recall@%d half 1 | recall@%d half 2 |" % (k, k),
+                  "| --- | --- | --- | --- | --- |"]
+        for cr in results:
+            m1, m2 = half_means(cr)
+            r1, r2 = half_means(cr, "recall")
+            lines.append(f"| {cr.name} | {m1:.3f} | {m2:.3f} | {r1:.3f} | {r2:.3f} |")
     if chunk_level and results:
         types = sorted({r.qtype for r in results[0].results})
         lines += ["", "## By question type (MRR)", "",

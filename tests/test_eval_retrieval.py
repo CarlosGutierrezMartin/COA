@@ -123,3 +123,18 @@ def test_chunk_level_report_on_fixture(conn, tmp_path):
     assert "chunk-level" in md and "## By question type" in md
     assert res[0].results[0].recall == 1.0
     assert re.search(r"\| fts \| 1 \| 1\.000", md)
+
+
+def test_experiment_configs_and_halves():
+    import inspect
+
+    from coa.eval.retrieval import EXPERIMENTS, ConfigResult, QuestionResult, half_means
+    from coa.search.retrieve import Retriever
+
+    allowed = set(inspect.signature(Retriever.search).parameters)
+    for configs in EXPERIMENTS.values():
+        for cfg in configs.values():
+            assert set(cfg) <= allowed
+    cr = ConfigResult("x", [QuestionResult(q, "", [], [], 1.0, rr) for q, rr in
+                            [("b", 0.0), ("a", 1.0), ("d", 0.5), ("c", 0.5)]])
+    assert half_means(cr) == (0.75, 0.25)  # a, c | b, d

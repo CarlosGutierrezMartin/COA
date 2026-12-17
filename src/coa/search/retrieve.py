@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 import psycopg
 
 from coa.config import Settings
-from coa.search.hybrid import Hit, Mode, QueryEmbedder, hybrid_search
+from coa.search.hybrid import FtsRanking, Hit, Mode, QueryEmbedder, hybrid_search
 from coa.search.rerank import Reranker, rerank
 
 
@@ -40,6 +40,8 @@ class Retriever:
         rerank_on: bool | None = None,
         coa_type: str | None = None,
         sources: list[str] | None = None,
+        fts_ranking: FtsRanking | None = None,
+        fts_weight: float | None = None,
     ) -> RetrievalResult:
         top_k = top_k or self.settings.top_k
         if rerank_on and self.reranker is None:
@@ -50,6 +52,8 @@ class Retriever:
             conn, query, self.embedder,
             match_count=self.settings.hybrid_candidates if use_rr else top_k,
             rrf_k=self.settings.rrf_k, mode=mode, coa_type=coa_type, sources=sources,
+            fts_ranking=fts_ranking or self.settings.fts_ranking,
+            fts_weight=self.settings.fts_weight if fts_weight is None else fts_weight,
         )
         timings = {"search_ms": (time.perf_counter() - t0) * 1000}
         if use_rr and hits:
