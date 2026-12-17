@@ -108,6 +108,7 @@ def ingest(
     from coa.ingest import pipeline
     from coa.ingest.download import IngestRefused
     from coa.ingest.parse import ParseQualityError
+    import httpx
 
     settings = get_settings()
     data_dir = _data_dir()
@@ -135,6 +136,13 @@ def ingest(
     except (IngestRefused, ParseQualityError) as exc:
         typer.echo(f"ERROR {exc}", err=True)
         raise typer.Exit(2)
+    except httpx.HTTPError as exc:
+        typer.echo(
+            f"ERROR download of '{source}' failed: {exc}. If the site blocks automated "
+            "downloads, save the file from a browser and run again with --file path/to/file.",
+            err=True,
+        )
+        raise typer.Exit(3)
 
 
 def _retriever(settings, *, need_reranker: bool = True):
