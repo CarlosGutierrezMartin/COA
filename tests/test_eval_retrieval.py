@@ -1,7 +1,14 @@
+import re
+
+import yaml
+
 from coa.config import Settings
 from coa.eval.retrieval import (
+    anchor_hits,
     bootstrap_ci,
     evaluate,
+    load_v1,
+    normalise,
     recall_at_k,
     reciprocal_rank,
     report,
@@ -42,3 +49,69 @@ def test_report_end_to_end_on_fixture(conn, tmp_path):
     md = report(res, skipped, 8, {"run": "test"})
     assert "| hybrid |" in md and "## Not scored" in md
     assert 0 < res[2].mean("recall") <= 1
+
+
+# --- v0.3 chunk-level questions -------------------------------------------------
+
+V1 = ROOT / "eval" / "v1"
+TYPES = {"factual", "comparative", "numeric", "multi_hop", "unanswerable", "adversarial"}
+
+
+def test_anchor_matching_ignores_case_and_whitespace():
+    rel = [{"source": "s1", "anchor": "Assessment  frequency\nshould be HIGHER"}, {"source": "s2", "anchor": "absent"}]
+    hits = [("s2", "nothing here"), ("s1", "x assessment frequency should be higher y"), ("s1", "other")]
+    flags, first = anchor_hits(rel, hits)
+    assert flags == [False, True, False]
+    assert first == [2, 0]
+    # the same text from another source does not count
+    flags, _ = anchor_hits(rel[:1], [("s9", "assessment frequency should be higher")])
+    assert flags == [False]
+    assert normalise(" A \n b ") == "a b"
+
+
+def test_v1_question_set_is_well_formed():
+    sources = {s["id"] for s in yaml.safe_load((ROOT / "registry" / "sources.yaml").read_text())["sources"]}
+    qs = load_v1(V1)
+    assert 80 <= len(qs) <= 150
+    for q in qs:
+        assert q["type"] in TYPES, q["id"]
+        assert q["question"].strip().endswith("?") or q["type"] == "adversarial", q["id"]
+        if q["type"] in {"unanswerable", "adversarial"}:
+            assert not q["relevant"], q["id"]
+            continue
+        assert q["relevant"], q["id"]
+        for r in q["relevant"]:
+            assert r["source"] in sources, (q["id"], r["source"])
+            assert len(normalise(r["anchor"])) >= 12, q["id"]
+    unanswerable = [q for q in qs if not q["answerable"]]
+    assert len(unanswerable) >= 8
+    multi = [q for q in qs if len(q["expected_sources"]) > 1]
+    assert len(multi) >= 8
+
+
+def test_v1_selection_skips_unanswerable_and_missing_sources(tmp_path):
+    (tmp_path / "a.yaml").write_text(
+        "- {id: a1, question: 'q?', type: factual, relevant: [{source: s1, anchor: 'some anchor text'}]}\n"
+        "- {id: a2, question: 'q?', type: factual, relevant: [{source: s2, anchor: 'some anchor text'}]}\n"
+        "- {id: a3, question: 'q?', type: unanswerable, relevant: []}\n"
+    )
+    chosen, skipped = select_questions(tmp_path, {"s1"})
+    assert [q["id"] for q in chosen] == ["a1"]
+    assert {s[0] for s in skipped} == {"a2", "a3"}
+
+
+def test_chunk_level_report_on_fixture(conn, tmp_path):
+    load_fixture_corpus(conn, tmp_path, HashingEmbedder())
+    qdir = tmp_path / "v1"
+    qdir.mkdir()
+    (qdir / "q.yaml").write_text(
+        "- id: f1\n  question: Which core patient-reported outcomes should sponsors collect?\n  type: factual\n"
+        "  relevant:\n    - {source: fda-core-pros-2024, anchor: 'Sponsors should collect a core set of patient-reported outcomes'}\n"
+    )
+    chosen, skipped = select_questions(qdir, {"fda-core-pros-2024", "fda-pfdd3-2025", "ema-pro-oncology-appendix2"})
+    retr = Retriever(Settings(use_reranker=False), HashingEmbedder())
+    res = evaluate(conn, retr, chosen, ["fts", "hybrid"])
+    md = report(res, skipped, 8, {"run": "test"}, chunk_level=True)
+    assert "chunk-level" in md and "## By question type" in md
+    assert res[0].results[0].recall == 1.0
+    assert re.search(r"\| fts \| 1 \| 1\.000", md)

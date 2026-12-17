@@ -199,7 +199,8 @@ def eval_retrieval(
         typer.echo(f"Unknown configuration(s): {', '.join(sorted(unknown))}", err=True)
         raise typer.Exit(2)
     settings = get_settings()
-    qpath = questions or (_root(root) / "eval" / "questions_v0.yaml")
+    v1 = _root(root) / "eval" / "v1"
+    qpath = questions or (v1 if v1.is_dir() else _root(root) / "eval" / "questions_v0.yaml")
     if "hybrid+rerank" in configs and config is None and not settings.reranker_enabled():
         configs.remove("hybrid+rerank")
         typer.echo("reranker disabled (no GPU or COA_USE_RERANKER=false): skipping hybrid+rerank", err=True)
@@ -217,7 +218,7 @@ def eval_retrieval(
             "embeddings": f"bge-m3@{EMBEDDING_REVISION[:7]}", "reranker": f"bge-reranker-v2-m3@{RERANKER_REVISION[:7]}",
             "candidates": settings.hybrid_candidates, "rrf_k": settings.rrf_k}
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(report(results, skipped, k, meta), encoding="utf-8")
+    output.write_text(report(results, skipped, k, meta, chunk_level=qpath.is_dir()), encoding="utf-8")
     for cr in results:
         typer.echo(f"{cr.name:14s} recall@{k}={cr.mean('recall'):.3f} MRR={cr.mean('reciprocal_rank'):.3f}")
     typer.echo(f"report -> {output}")

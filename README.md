@@ -59,7 +59,8 @@ docs/architecture.md           # system design
 docs/roadmap.md                # versions and acceptance criteria
 docs/governance/               # data classification and handling rules
 docs/security/                 # threat model
-eval/questions_v0.yaml         # evaluation questions, written before indexing
+eval/v1/                       # evaluation questions with chunk-level anchors (v0.3)
+eval/questions_v0.yaml         # first 30 questions, source-level (v0.1)
 src/coa/                       # package and `coa` CLI
 ```
 
