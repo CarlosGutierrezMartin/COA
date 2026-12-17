@@ -90,7 +90,7 @@ Examples use real values from the database on 2026-12-17 where they exist.
 {
   "as_of": "2026-12-17",
   "trials_phase3": {"value": 1573, "origin": "select count(*) from trials"},
-  "trials_with_instrument": {"value": 303, "origin": "resolved_outcome_instruments"},
+  "trials_with_instrument": {"value": 323, "origin": "resolved_outcome_instruments"},
   "instruments": {"value": 14, "origin": "instruments"},
   "chunks": {"value": 182, "documents": 3, "origin": "chunks"},
   "resolution_precision": {"value": 1.0, "ci95": [1.0, 1.0], "origin": "reports/resolution_2026-12-17.md"},
@@ -111,7 +111,7 @@ type, status, date and licence next to every citation.
     "status": "final", "binding": false, "published": "2024-10",
     "url": "https://www.fda.gov/media/149994/download",
     "version_sha256": "365fae9c…", "retrieved_at": "2026-12-17T11:35:45Z",
-    "page_count": "<n>",
+    "page_count": 11,
     "licence": {"summary": "US federal government work; public domain unless noted.", "redistribution_allowed": true, "terms_url": "https://www.fda.gov/website-policies", "verified_on": "2026-12-16"}
   }
 }
@@ -145,7 +145,7 @@ claims are removed before export and only counted.
         "regions": [{"l": 90, "r": 322.85, "t": 702.6, "b": 633.17, "origin": "BOTTOMLEFT"}],
         "page_image": "pages/fda-core-pros-2024/365fae9c/p006.avif",
         "lineage": {
-          "version_sha256": "365fae9c…", "parser": "docling", "parser_version": "<ver>",
+          "version_sha256": "365fae9c…", "parser": "docling", "parser_version": "docling 2.159.1",
           "content_hash": "57ad492a4967391fdd35d1c5d94b8309c03d26cc3dfbfe9fffc7b4ea3e9c0889",
           "token_count": 167, "classification": "P1_public_redistributable",
           "embedding": {"model": "BAAI/bge-m3", "revision": "5617a9f6…"},
@@ -266,8 +266,9 @@ that points to one. An edge without a basis is not drawn.
 
 `gaps.json`: core concepts with no registry instrument (today, the overall side
 effect impact measure: the FDA guidance names single items, GP5 and Q168, not
-instruments in the registry), registry instruments with no resolved trial,
-and the size of the review queue.
+instruments in the registry), registry instruments with no resolved trial
+(none on 2026-12-17; four have fewer than five), and the size of the review
+queue (101 links pending on 2026-12-17).
 
 ## What v0.5 has to add for this
 
@@ -279,10 +280,7 @@ Found while sketching the screens; none of it exists yet.
    (piece 02). Today it keeps only aggregates.
 3. **Page images** rendered per cited page with the regions stored on the
    chunk (piece 01).
-4. **Parser and page count on the document version.** On 2026-12-17
-   `document_versions` has `parser`, `parser_version` and `page_count` empty
-   for the loaded FDA Core PROs version, so lineage cannot show them yet.
-5. **Review records** (reviewer, date, checklist version) for each exported
+4. **Review records** (reviewer, date, checklist version) for each exported
    answer.
-6. **Spanish text** for questions, claims and scope messages, alongside the
+5. **Spanish text** for questions, claims and scope messages, alongside the
    English originals of the evaluation set.
