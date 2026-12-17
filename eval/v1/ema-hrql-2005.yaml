@@ -1,0 +1,36 @@
+- id: eh01
+  question: "Is assessing health-related quality of life mandatory for EU marketing authorisation according to EMA's 2005 reflection paper?"
+  type: factual
+  relevant:
+    - {source: ema-hrql-2005, anchor: "HRQL assessment is optional"}
+  gold: "No. Approval rests on efficacy and safety; HRQL assessment is optional."
+- id: eh02
+  question: "How should multiplicity be controlled when HRQL is tested alongside the main efficacy endpoint, according to EMA's 2005 paper?"
+  type: factual
+  relevant:
+    - {source: ema-hrql-2005, anchor: "The recommended method of control for multiplicity of endpoints in this setting is a hierarchical testing of endpoints"}
+  gold: "Hierarchical testing: efficacy first; HRQL is tested only if efficacy is significant."
+- id: eh03
+  question: "Can the same trial validate an HRQL instrument and test for HRQL change?"
+  type: factual
+  relevant:
+    - {source: ema-hrql-2005, anchor: "In principle, the same study should not be used to validate the HRQL instrument and to test for the HRQL change"}
+  gold: "In principle no; validation should preferably be completed before confirmatory trials, e.g. tested in exploratory trials."
+- id: eh04
+  question: "What should an HRQL claim in the SmPC report, according to EMA's 2005 reflection paper?"
+  type: factual
+  relevant:
+    - {source: ema-hrql-2005, anchor: "It is recommended that the claim always specify the changes observed in all HRQL domains"}
+  gold: "Changes in all HRQL domains: improved, unchanged and worsened."
+- id: eh05
+  question: "How should a minimal important difference in HRQL be determined according to EMA's 2005 paper?"
+  type: factual
+  relevant:
+    - {source: ema-hrql-2005, anchor: "the determination of MID should be based upon a combination of statistical reasoning and clinical judgment"}
+  gold: "By combining statistical reasoning and clinical judgment; neither alone is sufficient."
+- id: eh06
+  question: "What does EMA's 2005 HRQL paper say about open-label studies and HRQL in cancer?"
+  type: factual
+  relevant:
+    - {source: ema-hrql-2005, anchor: "Therefore, open-label studies are not recommended"}
+  gold: "HRQL can be important in cancer, benefits must not come at the cost of efficacy, and because lack of blinding may bias results, open-label studies are not recommended."
