@@ -440,6 +440,7 @@ def eval_resolution(
     sample: Path = typer.Argument(Path("eval/resolution_sample.csv"), exists=True),
     output: Path = typer.Option(Path("reports/resolution.md"), "--output", "-o"),
     seed: int = typer.Option(0, "--seed"),
+    labelled_by: str = typer.Option(..., "--labelled-by", help="Who labelled the sample, as it should appear in the report."),
 ) -> None:
     """Precision and recall of instrument resolution on the labelled sample, with 95 % CIs."""
     from coa.eval.resolution import LabelError, report, score
@@ -453,5 +454,6 @@ def eval_resolution(
         typer.echo(f"ERROR {exc}", err=True)
         raise typer.Exit(2)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(report(sc, {"sample": sample.name}), encoding="utf-8")
-    typer.echo(report(sc, {"sample": sample.name}))
+    meta = {"sample": sample.name, "labels": labelled_by}
+    output.write_text(report(sc, meta), encoding="utf-8")
+    typer.echo(report(sc, meta))
