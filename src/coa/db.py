@@ -46,6 +46,10 @@ def connect(url: str | None = None, *, register_vector: bool = True) -> Iterator
                 # Extension not created yet (before the first migration).
                 conn.rollback()
         yield conn
+        # Commit what the caller left open: a command that returns normally
+        # has finished its work. On an exception, close() discards it.
+        if not conn.closed and conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+            conn.commit()
     finally:
         conn.close()
 

@@ -53,3 +53,10 @@ def test_chunk_count_drop_fails_unless_explained(conn, tmp_path):
     load_version(conn, dl.version_id, recs, embed_records([r.embed_text for r in recs], HashingEmbedder()))
     assert any("drop" in n for n in _failed(conn))
     assert not _failed(conn, allow_drop={"fda-core-pros-2024"})
+
+
+def test_empty_corpus_fails(conn):
+    from coa.qc import run_checks
+
+    checks = run_checks(conn)
+    assert not checks[0].passed and "no chunks" in checks[0].detail

@@ -51,6 +51,12 @@ def check_provenance(conn) -> Check:
                  not rows, "all present" if not rows else f"{len(rows)} chunk(s) missing fields", rows=rows)
 
 
+def check_not_empty(conn) -> Check:
+    n = conn.execute(f"select count(*) {CURRENT}").fetchone()[0]
+    return Check("At least one current chunk is loaded", n > 0,
+                 f"{n} current chunk(s)" if n else "no chunks loaded: every other check would pass vacuously")
+
+
 def check_restricted_text(conn) -> Check:
     leaked_view = _rows(conn, """
         select c.id, c.classification from public_chunks c
@@ -119,6 +125,7 @@ def informational(conn) -> list[Check]:
 
 def run_checks(conn: psycopg.Connection, allow_drop: set[str] | None = None) -> list[Check]:
     return [
+        check_not_empty(conn),
         check_provenance(conn),
         check_restricted_text(conn),
         check_duplicates(conn),
