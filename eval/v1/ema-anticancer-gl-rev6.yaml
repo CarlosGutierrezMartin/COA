@@ -1,0 +1,60 @@
+- id: eg01
+  question: "Which endpoints does EMA list as possible primary efficacy endpoints in confirmatory oncology trials?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "These typically include OS, PFS, and DFS"}
+  gold: "Typically OS, PFS and DFS; selected PROs such as symptom control can also be considered."
+- id: eg02
+  question: "If PFS is the primary endpoint in an oncology trial, how should overall survival be handled according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "If PFS or DFS is the selected primary endpoint, OS should be reported as a secondary and vice versa"}
+  gold: "OS should be reported as secondary and show no relevant negative effect, usually trends towards superiority; precise OS may not be needed with large PFS effects or long post-progression survival."
+- id: eg03
+  question: "When can symptom control be a valid measure of therapeutic activity according to EMA's anticancer guideline?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "In patients with tumour-related symptoms at baseline, symptom control, if related to anti-tumour effects, is a valid measur"}
+  gold: "In patients with tumour-related symptoms at baseline, when symptom control is related to anti-tumour effects."
+- id: eg04
+  question: "What role do patient-reported outcomes play in the safety assessment of anticancer drugs according to EMA?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "may be complementary tools for assessing the tolerability of anticancer products' safety profiles"}
+  gold: "PROs may complement the assessment of tolerability, including the effect of dose reductions on ADRs (see the PRO appendix)."
+- id: eg05
+  question: "Why does EMA ask for adverse events to be analysed over time on treatment rather than only by cumulative frequency?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "It is important to understand how the incidence, prevalence and severity of certain AEs change with time on treatment"}
+  gold: "Because tolerability depends on duration: short grade 3 fatigue may matter less than long-lasting grade 2 fatigue or diarrhoea."
+- id: eg06
+  question: "Which breast cancer setting does EMA give as a typical example of treatment aimed at long-term disease control?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "Typical conditions include early lines of therapy in advanced breast cancer"}
+  gold: "Early lines of therapy in advanced breast cancer (with colorectal cancer, low-grade lymphomas and chronic leukaemias)."
+- id: eg07
+  question: "When does EMA accept an external or historical control instead of a randomised comparison?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "restricts use of the external control design to situations where the treatment effect is dramatic"}
+  gold: "When the effect is dramatic and the course of disease highly predictable; external controls should be high-quality, preferably patient-level, standard-of-care and comparable."
+- id: eg08
+  question: "What does EMA expect about enrolling older patients in oncology development programmes?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "the clinical studies program should enrol a sufficiently large number of older patients"}
+  gold: "Enough older patients, including those with comorbidities, to assess benefit-risk; exceptions must be justified."
+- id: eg09
+  question: "Where does EMA's main anticancer guideline point for guidance on PROs and health-related quality of life?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "Appendix 2 focuses on the use of patient reported outcome (PRO) measures"}
+  gold: "To Appendix 2 on PRO measures and HRQoL."
+- id: eg10
+  question: "What does EMA say about cross-over from the control to the experimental arm after progression?"
+  type: factual
+  relevant:
+    - {source: ema-anticancer-gl-rev6, anchor: "cross-over to the experimental arm at time of progression should be included in the study design only when"}
+  gold: "Only when, where OS matters to benefit-risk, available data make detrimental OS effects unlikely."
