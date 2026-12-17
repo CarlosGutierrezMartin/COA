@@ -101,6 +101,11 @@ def ingest(
     source: str = typer.Option(..., "--source", help="Source id from registry/sources.yaml."),
     step: Optional[Step] = typer.Option(None, "--step", help="Run only this step (default: all)."),
     file: Optional[Path] = typer.Option(None, "--file", help="Use a local copy instead of downloading."),
+    rechunk: bool = typer.Option(
+        False, "--rechunk",
+        help="Skip the download and re-run parse, embed and load on the latest version "
+             "(re-chunks it if its chunks came from an older chunker).",
+    ),
 ) -> None:
     """Run the ingestion pipeline for one source."""
     from coa.config import get_settings
@@ -113,6 +118,8 @@ def ingest(
     settings = get_settings()
     data_dir = _data_dir()
     steps = [s for s in Step] if step is None else [step]
+    if rechunk:
+        steps = [s for s in steps if s != Step.download]
     try:
         with connect() as conn:
             if Step.download in steps:
@@ -132,7 +139,8 @@ def ingest(
                 if lr.skipped:
                     typer.echo(f"[load] {source}: version {lr.version_id} already loaded, nothing to do")
                 else:
-                    typer.echo(f"[load] {source}: {lr.inserted} chunks loaded; superseded {lr.superseded or '-'}")
+                    note = f"; replaced {lr.replaced} chunks from an older chunker" if lr.replaced else ""
+                    typer.echo(f"[load] {source}: {lr.inserted} chunks loaded; superseded {lr.superseded or '-'}{note}")
     except (IngestRefused, ParseQualityError) as exc:
         typer.echo(f"ERROR {exc}", err=True)
         raise typer.Exit(2)

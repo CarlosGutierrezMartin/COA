@@ -22,10 +22,15 @@ from docling_core.transforms.serializer.markdown import MarkdownTableSerializer
 from docling_core.types.doc import DoclingDocument
 
 from coa.config import EMBEDDING_MODEL, EMBEDDING_REVISION
+from coa.ingest.clean import clean_document, is_personal_section, redact_emails
 from coa.ingest.tag import coa_types
 
 
 FRONT_MATTER = "Front matter"
+# Bump when chunking output changes; loaded versions with an older value are re-chunked.
+# 1: HybridChunker on the parsed document. 2: running headers and line numbers removed
+# first; author, affiliation, interest and acknowledgement sections dropped; emails redacted.
+CHUNKER_VERSION = "2"
 
 
 class ChunkingError(RuntimeError):
@@ -65,11 +70,15 @@ def embedding_tokenizer(max_tokens: int) -> BaseTokenizer:
 
 
 def chunk_document(doc: DoclingDocument, tokenizer: BaseTokenizer) -> list[ChunkRecord]:
+    clean_document(doc)
     chunker = HybridChunker(tokenizer=tokenizer, serializer_provider=_MarkdownTables())
     records: list[ChunkRecord] = []
     seen: set[str] = set()
     for chunk in chunker.chunk(doc):
-        text = chunk.text.strip()
+        headings = list(chunk.meta.headings or []) or [FRONT_MATTER]
+        if is_personal_section(headings):
+            continue
+        text = redact_emails(chunk.text.strip())
         if not text:
             continue
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -86,7 +95,7 @@ def chunk_document(doc: DoclingDocument, tokenizer: BaseTokenizer) -> list[Chunk
         pages = sorted({b["page"] for b in boxes})
         if not pages:
             raise ChunkingError(f"Chunk without page provenance: {text[:80]!r}")
-        embed_text = chunker.contextualize(chunk=chunk)
+        embed_text = redact_emails(chunker.contextualize(chunk=chunk))
         records.append(
             ChunkRecord(
                 chunk_index=len(records),
@@ -94,7 +103,7 @@ def chunk_document(doc: DoclingDocument, tokenizer: BaseTokenizer) -> list[Chunk
                 embed_text=embed_text,
                 # Text before the first heading (cover, preamble) gets an explicit label
                 # so every chunk has a section path.
-                section_path=list(chunk.meta.headings or []) or [FRONT_MATTER],
+                section_path=headings,
                 page=pages[0],
                 page_end=pages[-1],
                 bbox=boxes,

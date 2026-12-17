@@ -1,7 +1,8 @@
 """Step 5 of ingestion: load a version's chunks and vectors in one transaction.
 
 Loading marks the previous current version of the same document as superseded.
-Re-loading an already loaded version does nothing.
+Re-loading an already loaded version does nothing, unless its chunks came from an
+older chunker: then its chunks are replaced in the same transaction.
 """
 from __future__ import annotations
 
@@ -20,16 +21,19 @@ class LoadResult:
     inserted: int
     superseded: list[int]
     skipped: bool
+    replaced: int = 0
 
 
 def load_version(
-    conn: psycopg.Connection, version_id: int, records: list[ChunkRecord], emb: EmbeddingSet
+    conn: psycopg.Connection, version_id: int, records: list[ChunkRecord], emb: EmbeddingSet,
+    chunker_version: str | None = None,
 ) -> LoadResult:
     if len(records) != len(emb.vectors):
         raise RuntimeError(f"{len(records)} chunks but {len(emb.vectors)} vectors")
     with conn.transaction():
         row = conn.execute(
-            """select v.status, v.document_id, s.classification, s.redistribution_allowed
+            """select v.status, v.document_id, s.classification, s.redistribution_allowed,
+                      v.chunker_version
                from document_versions v
                join documents d on d.id = v.document_id
                join sources s on s.id = d.source_id
@@ -38,11 +42,15 @@ def load_version(
         ).fetchone()
         if row is None:
             raise RuntimeError(f"Unknown document version {version_id}")
-        status, document_id, classification, redistributable = row
+        status, document_id, classification, redistributable, loaded_chunker = row
+        replaced = 0
         if status == "loaded":
-            return LoadResult(version_id, 0, [], skipped=True)
+            if chunker_version is None or (loaded_chunker or "1") == chunker_version:
+                return LoadResult(version_id, 0, [], skipped=True)
         if not redistributable:
             raise RuntimeError("Refusing to store text of a non-redistributable source")
+        if status == "loaded":
+            replaced = conn.execute("delete from chunks where version_id = %s", (version_id,)).rowcount
         with conn.cursor() as cur:
             cur.executemany(
                 """insert into chunks (version_id, chunk_index, text, section_path, section_title,
@@ -68,7 +76,8 @@ def load_version(
             ).fetchall()
         ]
         conn.execute(
-            "update document_versions set status = 'loaded', loaded_at = now() where id = %s",
-            (version_id,),
+            """update document_versions set status = 'loaded', loaded_at = now(),
+                   chunker_version = coalesce(%s, chunker_version) where id = %s""",
+            (chunker_version, version_id),
         )
-    return LoadResult(version_id, len(records), superseded, skipped=False)
+    return LoadResult(version_id, len(records), superseded, skipped=False, replaced=replaced)

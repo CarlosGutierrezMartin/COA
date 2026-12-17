@@ -1,0 +1,50 @@
+- id: sq01
+  question: "How many consensus-based recommendations did SISAQOL-IMI produce for PROs in cancer clinical trials?"
+  type: numeric
+  relevant:
+    - {source: sisaqol-imi-2025, anchor: "has developed 146 consensus-based recommendations"}
+    - {source: sisaqol-imi-2025, anchor: "SISAQOL-IMI ratified 146 out of the 149 proposed statements"}
+  gold: "146 recommendations (146 of 149 proposed statements ratified)."
+- id: sq02
+  question: "What consensus method did SISAQOL-IMI use to agree its recommendations?"
+  type: factual
+  relevant:
+    - {source: sisaqol-imi-2025, anchor: "employed a modified Delphi method"}
+  gold: "A modified Delphi method with anonymous organisation-level surveys plus in-person or hybrid meetings, including patient partners."
+- id: sq03
+  question: "What majority was needed for a SISAQOL-IMI statement to reach consensus?"
+  type: numeric
+  relevant:
+    - {source: sisaqol-imi-2025, anchor: "Statements achieving consensus by a two-thirds majority"}
+  gold: "A two-thirds majority across all stakeholder groups, one vote per organisation (41 organisations)."
+- id: sq04
+  question: "What term does SISAQOL-IMI propose instead of 'clinically meaningful change' for PRO thresholds?"
+  type: factual
+  relevant:
+    - {source: sisaqol-imi-2025, anchor: "the umbrella term \"PRO score interpretation threshold\" was introduced"}
+  gold: "'PRO score interpretation threshold', covering patient-level and group-level thresholds."
+- id: sq05
+  question: "How are PROs typically used in single-arm cancer trials according to SISAQOL-IMI?"
+  type: factual
+  relevant:
+    - {source: sisaqol-imi-2025, anchor: "Single arm trials (SATs), where PROs often are used to describe the patient perspective"}
+  gold: "Mostly to describe the patient perspective, e.g. to generate hypotheses for RCTs or complement clinician-reported adverse events."
+- id: sq06
+  question: "Which research frameworks did SISAQOL-IMI incorporate from regulatory statistics guidance?"
+  type: multi_hop
+  relevant:
+    - {source: sisaqol-imi-2025, anchor: "the estimands framework from ICH E9 (R1)"}
+    - {source: ich-e9r1-2020, anchor: "An estimand is a precise description of the treatment effect reflecting the clinical question"}
+  gold: "The ICH E9(R1) estimands framework: a precise description of the treatment effect for the trial's clinical question, including intercurrent events."
+- id: sq07
+  question: "Where are SISAQOL-IMI's final tools published and how will they be maintained?"
+  type: factual
+  relevant:
+    - {source: sisaqol-imi-2025, anchor: "will be freely available on the website"}
+  gold: "Interactive table, guidebook, plain-language material and glossary free on sisaqol-imi.org, with a steering committee, secretariat and update plan."
+- id: sq08
+  question: "Which four priority areas did SISAQOL-IMI's work packages cover?"
+  type: factual
+  relevant:
+    - {source: sisaqol-imi-2025, anchor: "RCTs, SATs, visualisation and presentation of PRO results, and interpretation of PRO results"}
+  gold: "RCTs, single-arm trials, visualisation and presentation of PRO results, and interpretation of PRO results."
